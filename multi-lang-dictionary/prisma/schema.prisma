@@ -1,0 +1,52 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Language {
+  id   Int    @id @default(autoincrement())
+  code String @unique
+  name String
+  translations Translation[]
+}
+
+model Word {
+  id        Int         @id @default(autoincrement())
+  lemma     String
+  pos       String?
+  glossary  String?
+  createdAt DateTime    @default(now())
+  translations Translation[]
+
+  @@unique([lemma, glossary])
+}
+
+model Translation {
+  id         Int      @id @default(autoincrement())
+  word       Word     @relation(fields: [wordId], references: [id], onDelete: Cascade)
+  wordId     Int
+  language   Language @relation(fields: [languageId], references: [id], onDelete: Cascade)
+  languageId Int
+  text       String
+  definition String?
+  example    String?
+  createdAt  DateTime @default(now())
+  synonyms   Synonym[]
+
+  @@unique([wordId, languageId])
+}
+
+model Synonym {
+  id            Int         @id @default(autoincrement())
+  translation   Translation @relation(fields: [translationId], references: [id], onDelete: Cascade)
+  translationId Int
+  synonymText   String
+  createdAt     DateTime    @default(now())
+}

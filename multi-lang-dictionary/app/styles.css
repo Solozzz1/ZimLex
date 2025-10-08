@@ -1,0 +1,116 @@
+﻿@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer utilities {
+    .line-clamp-2 {
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+
+    .line-clamp-3 {
+        display: -webkit-box;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+}
+
+/* Theme tokens */
+:root {
+    --brand: 37 99% 53%;
+    /* blue-500 */
+    --ink: 222 47% 11%;
+    /* slate-900 */
+    --muted: 215 16% 47%;
+    /* slate-500 */
+}
+
+/* App chrome (use utilities directly on elements instead of @apply for gradient stops) */
+.app-shell {
+    @apply min-h-screen;
+}
+
+/* Minimal fallback styling (works even if Tailwind utilities don't load) */
+.app-container {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 16px;
+}
+
+.app-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, .04);
+}
+
+.app-header a {
+    text-decoration: none;
+}
+
+.app-nav a {
+    display: inline-block;
+    padding: 8px 12px;
+    margin-left: 6px;
+    border-radius: 8px;
+    color: #475569;
+}
+
+.app-nav a:hover {
+    background: #eff6ff;
+    color: #2563eb;
+}
+
+.app-input {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    font-size: 16px;
+}
+
+.app-select {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    font-size: 14px;
+    background: #ffffff;
+}
+
+.app-button {
+    padding: 12px 18px;
+    background: #2563eb;
+    color: #ffffff;
+    border: none;
+    border-radius: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.app-button:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+    width: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #c1c1c1;
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #a8a8a8;
+}
