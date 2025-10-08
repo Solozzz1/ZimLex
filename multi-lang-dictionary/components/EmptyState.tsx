@@ -1,5 +1,7 @@
 'use client';
 
+import Image from 'next/image';
+
 interface EmptyStateProps {
     icon?: React.ReactNode;
     title: string;
@@ -19,8 +21,17 @@ export default function EmptyState({ icon, title, description, action }: EmptySt
 
     return (
         <div className="text-center py-12">
-            <div className="text-gray-400 mb-4">
-                {icon || defaultIcon}
+            <div className="relative w-64 h-40 mx-auto mb-6 rounded-xl overflow-hidden border border-slate-200">
+                <Image
+                    src="/image03.jpg"
+                    alt="No results found"
+                    fill
+                    className="object-cover opacity-75"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-white/80 to-transparent" />
+                <div className="absolute inset-0 flex items-center justify-center">
+                    {icon || defaultIcon}
+                </div>
             </div>
             <h3 className="text-lg font-medium text-gray-900 mb-2">
                 {title}

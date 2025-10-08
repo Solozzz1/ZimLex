@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import Image from 'next/image';
 import Layout from '@/components/Layout';
 import SearchBox from '@/components/SearchBox';
 import WordCard from '@/components/WordCard';
@@ -154,14 +155,38 @@ export default function HomePage() {
     return (
         <Layout>
             <div className="space-y-10">
-                {/* Header */}
-                <div className="text-center">
-                    <h1 className="text-4xl font-bold text-slate-900 mb-2">
-                        Multi-Language Dictionary
-                    </h1>
-                    <p className="text-base text-slate-600 max-w-2xl mx-auto">
-                        Search and explore words across Zimbabwean indigenous languages including Shona, Chewa, and Xhosa.
-                    </p>
+                {/* Hero Section with Image */}
+                <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-blue-50 to-indigo-100 border border-blue-200 p-8 sm:p-12">
+                    <div className="max-w-2xl">
+                        <h1 className="text-4xl sm:text-5xl font-bold text-slate-900 mb-4">
+                            Multi-Language Dictionary
+                        </h1>
+                        <p className="text-lg text-slate-600 mb-6">
+                            Search and explore words across Zimbabwean indigenous languages including Shona, Chewa, and Xhosa.
+                        </p>
+                        <div className="flex flex-wrap gap-3">
+                            {Array.isArray(languages) && languages.slice(0, 4).map((lang) => (
+                                <span
+                                    key={lang.code}
+                                    className="px-4 py-2 bg-white/80 text-blue-800 text-sm font-medium rounded-full border border-blue-200 backdrop-blur-sm"
+                                >
+                                    {lang.name}
+                                </span>
+                            ))}
+                        </div>
+                    </div>
+                    <div className="absolute inset-y-0 right-0 w-1/3 hidden lg:block">
+                        <div className="relative h-full">
+                            <Image
+                                src="/image01.jpg"
+                                alt="Dictionary illustration"
+                                fill
+                                className="object-cover opacity-80"
+                                priority
+                            />
+                            <div className="absolute inset-0 bg-gradient-to-l from-transparent to-blue-50/50" />
+                        </div>
+                    </div>
                 </div>
 
                 {/* Search Box */}
@@ -248,10 +273,14 @@ export default function HomePage() {
                 {/* Welcome Message */}
                 {!searchQuery && (
                     <div className="text-center py-12">
-                        <div className="text-blue-400 mb-4">
-                            <svg className="mx-auto h-16 w-16" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.746 0 3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
-                            </svg>
+                        <div className="relative w-48 h-32 mx-auto mb-6 rounded-xl overflow-hidden border border-slate-200">
+                            <Image
+                                src="/image02.jpg"
+                                alt="Welcome to the dictionary"
+                                fill
+                                className="object-cover opacity-90"
+                            />
+                            <div className="absolute inset-0 bg-gradient-to-t from-white/60 to-transparent" />
                         </div>
                         <h3 className="text-xl font-semibold text-gray-900 mb-4">
                             Welcome to the Multi-Language Dictionary

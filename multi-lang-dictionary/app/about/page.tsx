@@ -2,6 +2,7 @@
 
 import Layout from '@/components/Layout';
 import Link from 'next/link';
+import Image from 'next/image';
 
 export default function AboutPage() {
     return (
@@ -9,12 +10,41 @@ export default function AboutPage() {
             <div className="max-w-4xl mx-auto space-y-8">
                 {/* Header */}
                 <div className="text-center">
+                    <div className="relative w-80 h-48 mx-auto mb-6 rounded-xl overflow-hidden border border-slate-200">
+                        <Image
+                            src="/image08.jpg"
+                            alt="About this project"
+                            fill
+                            className="object-cover opacity-90"
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-white/80 to-transparent" />
+                    </div>
                     <h1 className="text-4xl font-bold text-gray-900 mb-4">
                         About This Project
                     </h1>
                     <p className="text-lg text-gray-600">
                         A comprehensive multi-language dictionary platform for Zimbabwean indigenous languages
                     </p>
+                </div>
+
+                {/* Image Gallery */}
+                <div className="bg-white rounded-lg shadow-sm border p-6">
+                    <h2 className="text-2xl font-semibold text-gray-900 mb-4">
+                        Project Gallery
+                    </h2>
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                        {['/image04.jpg', '/image05.jpg', '/image06.jpg', '/image07.jpg'].map((src, index) => (
+                            <div key={src} className="rounded-xl overflow-hidden border bg-white hover:shadow-md transition-shadow">
+                                <Image
+                                    src={src}
+                                    alt={`Project feature ${index + 1}`}
+                                    width={300}
+                                    height={220}
+                                    className="object-cover h-36 w-full"
+                                />
+                            </div>
+                        ))}
+                    </div>
                 </div>
 
                 {/* Project Overview */}

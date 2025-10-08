@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import Image from 'next/image';
 
 interface Translation {
     id: number;
@@ -27,12 +28,31 @@ export default function WordCard({ word }: WordCardProps) {
     const primaryTranslation = word.translations.find(t => t.language.code !== 'en') || word.translations[0];
     const englishTranslation = word.translations.find(t => t.language.code === 'en');
 
+    // Select image based on word glossary or use a default
+    const getImageSrc = () => {
+        if (word.glossary === 'science') return '/image04.jpg';
+        if (word.glossary === 'technology') return '/image05.jpg';
+        if (word.glossary === 'mathematics') return '/image06.jpg';
+        return '/image07.jpg'; // default
+    };
+
     return (
         <Link
             href={`/words/${word.id}`}
-            className="block p-5 bg-white border border-slate-200 rounded-xl hover:shadow-md hover:border-blue-300 transition-all duration-200 app-card"
+            className="block bg-white border border-slate-200 rounded-xl hover:shadow-md hover:border-blue-300 transition-all duration-200 app-card overflow-hidden"
         >
-            <div className="space-y-3">
+            {/* Header Image Strip */}
+            <div className="relative h-20">
+                <Image
+                    src={getImageSrc()}
+                    alt=""
+                    fill
+                    className="object-cover opacity-60"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-white/90 to-transparent" />
+            </div>
+
+            <div className="p-5 space-y-3">
                 {/* Header */}
                 <div className="flex items-start justify-between">
                     <div className="flex-1">

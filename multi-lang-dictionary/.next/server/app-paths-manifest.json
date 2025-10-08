@@ -1,3 +1,7 @@
 {
-  "/page": "app/page.js"
+  "/api/languages/route": "app/api/languages/route.js",
+  "/page": "app/page.js",
+  "/words/[id]/page": "app/words/[id]/page.js",
+  "/about/page": "app/about/page.js",
+  "/admin/import/page": "app/admin/import/page.js"
 }
