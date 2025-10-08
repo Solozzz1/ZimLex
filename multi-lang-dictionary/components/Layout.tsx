@@ -33,6 +33,12 @@ export default function Layout({ children }: LayoutProps) {
                                 Search
                             </Link>
                             <Link
+                                href="/glossary"
+                                className="px-3 py-2 text-sm font-medium text-slate-600 hover:text-blue-600 rounded-md hover:bg-blue-50 transition-colors no-underline"
+                            >
+                                Glossary
+                            </Link>
+                            <Link
                                 href="/about"
                                 className="px-3 py-2 text-sm font-medium text-slate-600 hover:text-blue-600 rounded-md hover:bg-blue-50 transition-colors no-underline"
                             >
@@ -62,7 +68,7 @@ export default function Layout({ children }: LayoutProps) {
                             Multi-Language Dictionary - Supporting Zimbabwean Indigenous Languages
                         </p>
                         <p className="text-xs mt-2 text-gray-500">
-                            Built with Next.js, Prisma, and SQLite FTS5
+                            Built by Takudzwanashe Mashingaidze
                         </p>
                     </div>
                 </div>

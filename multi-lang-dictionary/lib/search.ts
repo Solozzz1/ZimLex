@@ -64,46 +64,86 @@ function levenshteinDistance(str1: string, str2: string): number {
 // Fuzzy search fallback using LIKE queries and Levenshtein distance
 async function fuzzySearchWords(params: SearchParams): Promise<SearchResult[]> {
     const { query, language, limit = 20 } = params;
-    const searchPattern = `%${query}%`;
+    const queryLower = query.toLowerCase();
+    const searchWords = queryLower.split(/\s+/);
 
-    // Search in lemmas and translations using LIKE
-    // Note: SQLite doesn't support 'mode' parameter, it's case-insensitive by default for LIKE
-    let words = await prisma.word.findMany({
-        where: {
-            OR: [
-                { lemma: { contains: query } },
-                {
-                    translations: {
-                        some: {
-                            text: { contains: query },
-                            ...(language ? { language: { code: language } } : {})
-                        }
+    // Build search conditions for multiple words
+    // Note: SQLite LIKE is case-insensitive by default for ASCII characters
+    const searchConditions = searchWords.map(word => ({
+        OR: [
+            { lemma: { contains: word } },
+            {
+                translations: {
+                    some: {
+                        text: { contains: word },
+                        ...(language ? { language: { code: language } } : {})
                     }
                 }
-            ],
-            ...(params.glossary ? { glossary: params.glossary } : {})
+            },
+            {
+                translations: {
+                    some: {
+                        definition: { contains: word },
+                        ...(language ? { language: { code: language } } : {})
+                    }
+                }
+            }
+        ]
+    }));
+
+    // Search in lemmas, translations, and definitions
+    let words = await prisma.word.findMany({
+        where: {
+            AND: [
+                { OR: searchConditions.flatMap(c => c.OR) },
+                ...(params.glossary ? [{ glossary: params.glossary }] : [])
+            ]
         },
         include: {
             translations: {
                 include: {
                     language: true
-                }
+                },
+                ...(language ? { where: { language: { code: language } } } : {})
             }
         },
-        take: limit * 2 // Get more results for ranking
+        take: limit * 3 // Get more results for better ranking
     });
 
-    // Rank results by Levenshtein distance
+    // Rank results by multiple factors
     const rankedWords = words.map(word => {
-        const lemmaDistance = levenshteinDistance(query.toLowerCase(), word.lemma.toLowerCase());
-        const translationDistances = word.translations.map(t =>
-            levenshteinDistance(query.toLowerCase(), t.text.toLowerCase())
+        const lemmaLower = word.lemma.toLowerCase();
+        const translationTexts = word.translations.map(t => t.text.toLowerCase());
+
+        // Calculate various distance metrics
+        const lemmaDistance = levenshteinDistance(queryLower, lemmaLower);
+        const translationDistances = translationTexts.map(t =>
+            levenshteinDistance(queryLower, t)
         );
-        const minDistance = Math.min(lemmaDistance, ...translationDistances);
+
+        // Check for exact matches (highest priority)
+        const exactLemmaMatch = lemmaLower === queryLower ? 0 : 1000;
+        const exactTranslationMatch = translationTexts.some(t => t === queryLower) ? 0 : 1000;
+
+        // Check for word starts (high priority)
+        const startsWithLemma = lemmaLower.startsWith(queryLower) ? 0 : 500;
+        const startsWithTranslation = translationTexts.some(t => t.startsWith(queryLower)) ? 0 : 500;
+
+        // Minimum Levenshtein distance
+        const minLevenshtein = Math.min(lemmaDistance, ...translationDistances);
+
+        // Calculate composite score (lower is better)
+        const score = Math.min(
+            exactLemmaMatch,
+            exactTranslationMatch,
+            startsWithLemma,
+            startsWithTranslation,
+            minLevenshtein
+        );
 
         return {
             ...word,
-            distance: minDistance,
+            distance: score,
             translations: word.translations.map(t => ({
                 id: t.id,
                 text: t.text,
@@ -145,9 +185,31 @@ export async function searchWords(params: SearchParams): Promise<{
     }
 
     try {
-        // FTS5 search with language filter
+        // Enhanced FTS5 search with better matching strategies
+        // Strategy: Try multiple search patterns for better accuracy
+        // 1. Exact phrase match (highest priority)
+        // 2. All words must exist (AND)
+        // 3. Any word exists (OR)
+        // 4. Prefix matching for partial words
+
+        const searchTerms = query.trim().toLowerCase().split(/\s+/);
+        let ftsQuery = '';
+
+        if (searchTerms.length === 1) {
+            // Single word: try exact, then prefix
+            const term = searchTerms[0];
+            ftsQuery = `"${term}" OR ${term}*`;
+        } else {
+            // Multi-word: try phrase, then all words (AND), then any word (OR)
+            const phrase = `"${query}"`;
+            const allWords = searchTerms.map(t => `${t}*`).join(' AND ');
+            const anyWord = searchTerms.map(t => `${t}*`).join(' OR ');
+            ftsQuery = `${phrase} OR (${allWords}) OR (${anyWord})`;
+        }
+
         let searchQuery = `
-      SELECT DISTINCT w.id, w.lemma, w.pos, w.glossary
+      SELECT DISTINCT w.id, w.lemma, w.pos, w.glossary,
+             bm25(word_search) as rank
       FROM word_search ws
       JOIN Word w ON ws.rowid = w.id
       JOIN Translation t ON w.id = t.wordId
@@ -155,7 +217,7 @@ export async function searchWords(params: SearchParams): Promise<{
       WHERE word_search MATCH ?
     `;
 
-        const searchParams: any[] = [`"${query}"* OR ${query}*`];
+        const searchParams: any[] = [ftsQuery];
 
         if (language) {
             searchQuery += ` AND l.code = ?`;
@@ -167,7 +229,7 @@ export async function searchWords(params: SearchParams): Promise<{
             searchParams.push(glossary);
         }
 
-        searchQuery += ` ORDER BY bm25(word_search) LIMIT ? OFFSET ?`;
+        searchQuery += ` ORDER BY rank ASC LIMIT ? OFFSET ?`;
         searchParams.push(limit, offset);
 
         const results = await prisma.$queryRawUnsafe(searchQuery, ...searchParams);
@@ -208,7 +270,7 @@ export async function searchWords(params: SearchParams): Promise<{
         WHERE word_search MATCH ?
       `;
 
-            const countParams: any[] = [`"${query}"* OR ${query}*`];
+            const countParams: any[] = [ftsQuery];
 
             if (language) {
                 countQuery += ` AND l.code = ?`;
