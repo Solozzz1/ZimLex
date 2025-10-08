@@ -16,6 +16,11 @@
       "static/chunks/main-app.js",
       "static/chunks/app/api/languages/route.js"
     ],
+    "/api/search/route": [
+      "static/chunks/webpack.js",
+      "static/chunks/main-app.js",
+      "static/chunks/app/api/search/route.js"
+    ],
     "/glossary/page": [
       "static/chunks/webpack.js",
       "static/chunks/main-app.js",
@@ -26,10 +31,10 @@
       "static/chunks/main-app.js",
       "static/chunks/app/api/glossary/route.js"
     ],
-    "/about/page": [
+    "/admin/import/page": [
       "static/chunks/webpack.js",
       "static/chunks/main-app.js",
-      "static/chunks/app/about/page.js"
+      "static/chunks/app/admin/import/page.js"
     ]
   }
 }
