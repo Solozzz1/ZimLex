@@ -46,7 +46,7 @@ export default function WordCard({ word }: WordCardProps) {
                         )}
                     </div>
                     {word.glossary && (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-700">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700">
                             {word.glossary}
                         </span>
                     )}

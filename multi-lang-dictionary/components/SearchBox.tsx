@@ -39,7 +39,7 @@ export default function SearchBox({
     };
 
     return (
-        <div className="w-full max-w-3xl mx-auto">
+        <div className="w-full max-w-4xl mx-auto">
             <form onSubmit={handleSubmit} className="space-y-4">
                 <div className="flex flex-col gap-4">
                     {/* Search Input Row */}
@@ -56,19 +56,38 @@ export default function SearchBox({
                                     value={query}
                                     onChange={(e) => setQuery(e.target.value)}
                                     placeholder="Search words across all languages..."
-                                    className="w-full pl-11 pr-12 py-3 text-base border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white placeholder:text-slate-400"
+                                    className="w-full pl-11 pr-24 py-3 text-base border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white placeholder:text-slate-400 shadow-sm"
                                     disabled={loading}
                                 />
-                                {/* subtle divider and placeholder hint at end */}
-                                <span className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3 text-[10px] text-slate-400 uppercase tracking-wide hidden sm:inline">Enter ↵</span>
+                                {/* Clear button */}
+                                {query && (
+                                    <button
+                                        type="button"
+                                        onClick={() => setQuery('')}
+                                        className="absolute inset-y-0 right-16 my-1 mr-2 inline-flex items-center justify-center h-8 w-8 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100"
+                                        aria-label="Clear search"
+                                    >
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                                    </button>
+                                )}
+                                {/* subtle hint */}
+                                <span className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-20 text-[10px] text-slate-400 uppercase tracking-wide hidden sm:inline">Enter ↵</span>
+                                {/* Inline submit on small screens */}
+                                <button
+                                    type="submit"
+                                    disabled={loading || !query.trim()}
+                                    className="absolute right-2 top-1/2 -translate-y-1/2 px-4 py-2 bg-blue-600 text-white text-sm font-semibold rounded-lg shadow-sm hover:bg-blue-700 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition-colors hidden sm:inline-flex"
+                                >
+                                    {loading ? 'Searching...' : 'Search'}
+                                </button>
                             </div>
                         </div>
 
-                        {/* Search Button */}
+                        {/* Search Button (visible on mobile) */}
                         <button
                             type="submit"
                             disabled={loading || !query.trim()}
-                            className="px-6 sm:px-8 py-3 bg-blue-600 text-white text-base font-semibold rounded-xl shadow-sm hover:bg-blue-700 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                            className="sm:hidden px-6 py-3 bg-blue-600 text-white text-base font-semibold rounded-xl shadow-sm hover:bg-blue-700 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                         >
                             {loading ? 'Searching...' : 'Search'}
                         </button>
