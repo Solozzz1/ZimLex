@@ -5,6 +5,7 @@ import { useParams, useRouter } from 'next/navigation';
 import Layout from '@/components/Layout';
 import LoadingSpinner from '@/components/LoadingSpinner';
 import ErrorMessage from '@/components/ErrorMessage';
+import PronunciationButton from '@/components/PronunciationButton';
 
 interface Translation {
     id: number;
@@ -109,12 +110,21 @@ export default function WordDetailPage() {
         <Layout>
             <div className="max-w-4xl mx-auto space-y-8">
                 {/* Header */}
-                <div className="bg-white rounded-lg shadow-sm border p-6">
+                <div className="bg-gradient-to-br from-white to-blue-50 rounded-lg shadow-sm border border-blue-200 p-6">
                     <div className="flex items-start justify-between mb-4">
-                        <div>
-                            <h1 className="text-3xl font-bold text-gray-900 mb-2">
-                                {word.lemma}
-                            </h1>
+                        <div className="flex-1">
+                            <div className="flex items-center gap-3 mb-2">
+                                <h1 className="text-3xl font-bold text-gray-900">
+                                    {word.lemma}
+                                </h1>
+                                <PronunciationButton
+                                    text={word.lemma}
+                                    languageCode="en"
+                                    languageName="English"
+                                    variant="primary"
+                                    size="md"
+                                />
+                            </div>
                             <div className="flex items-center gap-3">
                                 {word.pos && (
                                     <span className="inline-block px-3 py-1 text-sm font-medium text-blue-600 bg-blue-100 rounded-full">
@@ -132,7 +142,7 @@ export default function WordDetailPage() {
                             onClick={() => router.push('/')}
                             className="px-4 py-2 text-gray-600 hover:text-gray-900 transition-colors"
                         >
-                            ← Back to Search
+                            ← Back
                         </button>
                     </div>
 
@@ -149,34 +159,45 @@ export default function WordDetailPage() {
 
                     <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
                         {Object.entries(translationsByLanguage).map(([languageCode, { language, translations }]) => (
-                            <div key={languageCode} className="bg-white rounded-lg shadow-sm border p-6">
-                                <div className="mb-4">
-                                    <h3 className="text-lg font-semibold text-gray-900 mb-1">
-                                        {language.name}
-                                    </h3>
-                                    <span className="text-sm text-gray-500 uppercase">
-                                        {languageCode}
-                                    </span>
+                            <div key={languageCode} className="bg-white rounded-lg shadow-sm border border-gray-200 hover:border-indigo-300 p-6 transition-colors">
+                                <div className="mb-4 flex items-center justify-between">
+                                    <div>
+                                        <h3 className="text-lg font-semibold text-gray-900 mb-1">
+                                            {language.name}
+                                        </h3>
+                                        <span className="text-sm text-gray-500 uppercase">
+                                            {languageCode}
+                                        </span>
+                                    </div>
                                 </div>
 
                                 <div className="space-y-4">
                                     {translations.map((translation) => (
-                                        <div key={translation.id} className="border-l-4 border-blue-200 pl-4">
-                                            <div className="font-medium text-gray-900 mb-2">
-                                                {translation.text}
+                                        <div key={translation.id} className="border-l-4 border-blue-200 pl-4 space-y-2">
+                                            <div className="flex items-center gap-2">
+                                                <div className="font-medium text-gray-900 flex-1">
+                                                    {translation.text}
+                                                </div>
+                                                <PronunciationButton
+                                                    text={translation.text}
+                                                    languageCode={languageCode}
+                                                    languageName={language.name}
+                                                    variant="icon"
+                                                    size="md"
+                                                />
                                             </div>
 
                                             {translation.definition && (
-                                                <div className="text-gray-700 mb-2">
+                                                <div className="text-gray-700">
                                                     <span className="text-sm font-medium text-gray-600">Definition:</span>
-                                                    <p className="mt-1">{translation.definition}</p>
+                                                    <p className="mt-1 text-sm">{translation.definition}</p>
                                                 </div>
                                             )}
 
                                             {translation.example && (
                                                 <div className="text-gray-700">
                                                     <span className="text-sm font-medium text-gray-600">Example:</span>
-                                                    <p className="mt-1 italic">{translation.example}</p>
+                                                    <p className="mt-1 text-sm italic">{translation.example}</p>
                                                 </div>
                                             )}
                                         </div>

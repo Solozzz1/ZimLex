@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import Layout from '@/components/Layout';
 import LoadingSpinner from '@/components/LoadingSpinner';
 import ErrorMessage from '@/components/ErrorMessage';
+import PronunciationButton from '@/components/PronunciationButton';
 
 interface Language {
     id: number;
@@ -177,11 +178,10 @@ export default function GlossaryPage() {
                     <div className="flex flex-wrap gap-2">
                         <button
                             onClick={() => setSelectedLetter('All')}
-                            className={`px-3 py-2 rounded-lg font-medium transition-colors ${
-                                selectedLetter === 'All'
-                                    ? 'bg-indigo-600 text-white'
-                                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-                            }`}
+                            className={`px-3 py-2 rounded-lg font-medium transition-colors ${selectedLetter === 'All'
+                                ? 'bg-indigo-600 text-white'
+                                : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                                }`}
                         >
                             All
                         </button>
@@ -192,13 +192,12 @@ export default function GlossaryPage() {
                                 <button
                                     key={letter}
                                     onClick={() => setSelectedLetter(letter)}
-                                    className={`px-3 py-2 rounded-lg font-medium transition-colors relative ${
-                                        selectedLetter === letter
-                                            ? 'bg-indigo-600 text-white'
-                                            : count > 0
+                                    className={`px-3 py-2 rounded-lg font-medium transition-colors relative ${selectedLetter === letter
+                                        ? 'bg-indigo-600 text-white'
+                                        : count > 0
                                             ? 'bg-gray-100 text-gray-700 hover:bg-gray-200'
                                             : 'bg-gray-50 text-gray-400 cursor-not-allowed'
-                                    }`}
+                                        }`}
                                     disabled={count === 0}
                                 >
                                     {letter}
@@ -257,7 +256,7 @@ export default function GlossaryPage() {
                                         {word.translations.map((translation, idx) => (
                                             <div
                                                 key={idx}
-                                                className="bg-white rounded-md p-3 border border-gray-200"
+                                                className="bg-white rounded-md p-3 border border-gray-200 hover:border-indigo-300 transition-colors"
                                             >
                                                 <div className="flex items-center gap-2 mb-1">
                                                     <span className="text-xs font-semibold text-indigo-600 uppercase">
@@ -266,6 +265,13 @@ export default function GlossaryPage() {
                                                     <span className="text-xs text-gray-500">
                                                         {translation.language.name}
                                                     </span>
+                                                    <PronunciationButton
+                                                        text={translation.text}
+                                                        languageCode={translation.language.code}
+                                                        languageName={translation.language.name}
+                                                        variant="icon"
+                                                        size="sm"
+                                                    />
                                                 </div>
                                                 <div className="font-medium text-gray-900">
                                                     {translation.text}
@@ -312,8 +318,8 @@ export default function GlossaryPage() {
                     <h2 className="text-2xl font-bold text-gray-900 mb-4">About the Glossaries</h2>
                     <div className="prose prose-sm max-w-none text-gray-700">
                         <p className="mb-3">
-                            This comprehensive multi-language dictionary contains scientific terms translated 
-                            across Zimbabwe's indigenous languages, developed by the Midlands State University 
+                            This comprehensive multi-language dictionary contains scientific terms translated
+                            across Zimbabwe's indigenous languages, developed by the Midlands State University
                             National Language Institute (MSUNLI).
                         </p>
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
@@ -343,8 +349,8 @@ export default function GlossaryPage() {
                 <div className="bg-gray-50 rounded-lg p-6 text-sm text-gray-600">
                     <h3 className="font-semibold text-gray-900 mb-2">Citation</h3>
                     <p>
-                        Midlands State University National Language Institute (MSUNLI). (2024). 
-                        <em> Multi-Language Dictionary of Scientific Terms</em>. 
+                        Midlands State University National Language Institute (MSUNLI). (2024).
+                        <em> Multi-Language Dictionary of Scientific Terms</em>.
                         Gweru: MSUNLI Publishers.
                     </p>
                     <p className="mt-2">

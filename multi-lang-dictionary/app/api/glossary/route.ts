@@ -109,8 +109,8 @@ export async function GET() {
                 totalWords,
                 totalTranslations,
                 totalLanguages: languages.length,
-                averageTranslationsPerWord: totalWords > 0 
-                    ? Math.round(totalTranslations / totalWords * 10) / 10 
+                averageTranslationsPerWord: totalWords > 0
+                    ? Math.round(totalTranslations / totalWords * 10) / 10
                     : 0
             },
             languages: languages.map(l => ({ id: l.id, code: l.code, name: l.name })),

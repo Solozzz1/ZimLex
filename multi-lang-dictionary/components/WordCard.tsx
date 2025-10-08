@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import Image from 'next/image';
+import PronunciationButton from './PronunciationButton';
 
 interface Translation {
     id: number;
@@ -82,6 +83,15 @@ export default function WordCard({ word }: WordCardProps) {
                             <span className="text-xs text-slate-500">
                                 ({primaryTranslation.language.name})
                             </span>
+                            <div onClick={(e) => e.preventDefault()}>
+                                <PronunciationButton
+                                    text={primaryTranslation.text}
+                                    languageCode={primaryTranslation.language.code}
+                                    languageName={primaryTranslation.language.name}
+                                    variant="icon"
+                                    size="sm"
+                                />
+                            </div>
                         </div>
                         {primaryTranslation.definition && (
                             <p className="text-slate-600 text-sm line-clamp-2">
@@ -101,6 +111,15 @@ export default function WordCard({ word }: WordCardProps) {
                             <span className="text-xs text-slate-500">
                                 (English)
                             </span>
+                            <div onClick={(e) => e.preventDefault()}>
+                                <PronunciationButton
+                                    text={englishTranslation.text}
+                                    languageCode="en"
+                                    languageName="English"
+                                    variant="icon"
+                                    size="sm"
+                                />
+                            </div>
                         </div>
                     </div>
                 )}

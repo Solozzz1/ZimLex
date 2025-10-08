@@ -6,15 +6,15 @@
       "static/css/app/layout.css",
       "static/chunks/app/layout.js"
     ],
-    "/words/[id]/page": [
+    "/page": [
       "static/chunks/webpack.js",
       "static/chunks/main-app.js",
-      "static/chunks/app/words/[id]/page.js"
+      "static/chunks/app/page.js"
     ],
-    "/api/words/[id]/route": [
+    "/api/languages/route": [
       "static/chunks/webpack.js",
       "static/chunks/main-app.js",
-      "static/chunks/app/api/words/[id]/route.js"
+      "static/chunks/app/api/languages/route.js"
     ],
     "/glossary/page": [
       "static/chunks/webpack.js",

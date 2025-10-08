@@ -1,7 +1,6 @@
 {
-  "/api/words/[id]/route": "app/api/words/[id]/route.js",
-  "/api/glossary/route": "app/api/glossary/route.js",
-  "/words/[id]/page": "app/words/[id]/page.js",
+  "/api/languages/route": "app/api/languages/route.js",
+  "/page": "app/page.js",
   "/glossary/page": "app/glossary/page.js",
   "/about/page": "app/about/page.js"
 }
