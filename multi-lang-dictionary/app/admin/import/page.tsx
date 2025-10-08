@@ -44,7 +44,12 @@ export default function ImportPage() {
                 }),
             });
 
-            const data = await response.json();
+            const text = await response.text();
+            if (!text) {
+                throw new Error('Empty response from import API');
+            }
+
+            const data = JSON.parse(text);
 
             if (!response.ok) {
                 throw new Error(data.error || 'Import failed');

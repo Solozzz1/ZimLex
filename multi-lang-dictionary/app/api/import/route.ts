@@ -87,21 +87,37 @@ export async function POST(request: NextRequest) {
             }
         }
 
-        // Update FTS5 table
-        await prisma.$executeRaw`
-      DELETE FROM word_search
-    `;
-        await prisma.$executeRaw`
-      INSERT INTO word_search(rowid, lemma, translation, definition)
-      SELECT 
-        w.id,
-        w.lemma,
-        GROUP_CONCAT(t.text, ' '),
-        GROUP_CONCAT(t.definition, ' ')
-      FROM Word w
-      JOIN Translation t ON w.id = t.wordId
-      GROUP BY w.id
-    `;
+        // Rebuild FTS5 table (contentless tables need to be dropped and recreated)
+        try {
+            // Drop existing FTS5 table
+            await prisma.$executeRawUnsafe(`DROP TABLE IF EXISTS word_search`);
+
+            // Recreate FTS5 table
+            await prisma.$executeRawUnsafe(`
+                CREATE VIRTUAL TABLE word_search USING fts5(
+                    lemma,
+                    translation,
+                    definition,
+                    content=''
+                )
+            `);
+
+            // Populate FTS5 table
+            await prisma.$executeRawUnsafe(`
+                INSERT INTO word_search(rowid, lemma, translation, definition)
+                SELECT 
+                    w.id,
+                    w.lemma,
+                    GROUP_CONCAT(t.text, ' '),
+                    GROUP_CONCAT(COALESCE(t.definition, ''), ' ')
+                FROM Word w
+                LEFT JOIN Translation t ON w.id = t.wordId
+                GROUP BY w.id
+            `);
+        } catch (ftsError) {
+            console.error('FTS5 rebuild error:', ftsError);
+            // Non-critical error, don't fail the import
+        }
 
         return NextResponse.json({
             success: true,

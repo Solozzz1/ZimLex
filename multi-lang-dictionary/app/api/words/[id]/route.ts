@@ -4,10 +4,11 @@ import { validateWordId, validateWordData, validateTranslationData, sanitizeStri
 
 export async function GET(
     request: NextRequest,
-    { params }: { params: { id: string } }
+    { params }: { params: Promise<{ id: string }> }
 ) {
     try {
-        const validation = validateWordId(params.id);
+        const { id } = await params;
+        const validation = validateWordId(id);
 
         if (!validation.valid) {
             return NextResponse.json(
@@ -62,10 +63,11 @@ export async function GET(
 
 export async function PUT(
     request: NextRequest,
-    { params }: { params: { id: string } }
+    { params }: { params: Promise<{ id: string }> }
 ) {
     try {
-        const validation = validateWordId(params.id);
+        const { id } = await params;
+        const validation = validateWordId(id);
 
         if (!validation.valid) {
             return NextResponse.json(
@@ -143,22 +145,24 @@ export async function PUT(
         }
 
         // Update FTS5 search index
+        // For contentless FTS5 tables, we use the special delete command
         try {
-            await prisma.$executeRaw`
-                DELETE FROM word_search WHERE rowid = ${wordId}
-            `;
-            await prisma.$executeRaw`
+            await prisma.$executeRawUnsafe(`
+                INSERT INTO word_search(word_search, rowid, lemma, translation, definition) 
+                VALUES('delete', ${wordId}, '', '', '')
+            `);
+            await prisma.$executeRawUnsafe(`
                 INSERT INTO word_search(rowid, lemma, translation, definition)
                 SELECT 
                     w.id,
                     w.lemma,
                     GROUP_CONCAT(t.text, ' '),
-                    GROUP_CONCAT(t.definition, ' ')
+                    GROUP_CONCAT(COALESCE(t.definition, ''), ' ')
                 FROM Word w
                 LEFT JOIN Translation t ON w.id = t.wordId
                 WHERE w.id = ${wordId}
                 GROUP BY w.id
-            `;
+            `);
         } catch (ftsError) {
             console.error('FTS5 update error:', ftsError);
         }
@@ -196,10 +200,11 @@ export async function PUT(
 
 export async function DELETE(
     request: NextRequest,
-    { params }: { params: { id: string } }
+    { params }: { params: Promise<{ id: string }> }
 ) {
     try {
-        const validation = validateWordId(params.id);
+        const { id } = await params;
+        const validation = validateWordId(id);
 
         if (!validation.valid) {
             return NextResponse.json(
@@ -222,11 +227,12 @@ export async function DELETE(
             );
         }
 
-        // Delete from FTS5 first
+        // Delete from FTS5 first (using special delete command for contentless tables)
         try {
-            await prisma.$executeRaw`
-                DELETE FROM word_search WHERE rowid = ${wordId}
-            `;
+            await prisma.$executeRawUnsafe(`
+                INSERT INTO word_search(word_search, rowid, lemma, translation, definition) 
+                VALUES('delete', ${wordId}, '', '', '')
+            `);
         } catch (ftsError) {
             console.error('FTS5 delete error:', ftsError);
         }

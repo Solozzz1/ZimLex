@@ -65,7 +65,13 @@ export default function HomePage() {
             if (!response.ok) {
                 throw new Error(`HTTP error! status: ${response.status}`);
             }
-            const data = await response.json();
+            const text = await response.text();
+            if (!text) {
+                console.warn('Empty response from languages API');
+                setLanguages([]);
+                return;
+            }
+            const data = JSON.parse(text);
             setLanguages(Array.isArray(data) ? data : []);
         } catch (error) {
             console.error('Error fetching languages:', error);
@@ -102,7 +108,11 @@ export default function HomePage() {
                 throw new Error(`Search failed: ${response.statusText}`);
             }
 
-            const data: SearchResponse = await response.json();
+            const text = await response.text();
+            if (!text) {
+                throw new Error('Empty response from search API');
+            }
+            const data: SearchResponse = JSON.parse(text);
 
             setSearchResults(data.results);
             setTotalResults(data.total);
@@ -141,7 +151,17 @@ export default function HomePage() {
             }
 
             const response = await fetch(`/api/search?${params}`);
-            const data: SearchResponse = await response.json();
+
+            if (!response.ok) {
+                throw new Error('Failed to load more results');
+            }
+
+            const text = await response.text();
+            if (!text) {
+                console.warn('Empty response from search API');
+                return;
+            }
+            const data: SearchResponse = JSON.parse(text);
 
             setSearchResults(prev => [...prev, ...data.results]);
             setCurrentPage(nextPage);
