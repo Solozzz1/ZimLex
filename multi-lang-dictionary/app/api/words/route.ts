@@ -1,8 +1,75 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { validateWordData, validateTranslationData, sanitizeString } from '@/lib/validation';
+import { requireAuth } from '@/lib/authHelpers';
+
+export async function GET(request: NextRequest) {
+    try {
+        const { searchParams } = new URL(request.url);
+        const page = parseInt(searchParams.get('page') || '1');
+        const limit = parseInt(searchParams.get('limit') || '20');
+        const search = searchParams.get('search') || '';
+        const glossary = searchParams.get('glossary') || '';
+        const pos = searchParams.get('pos') || '';
+
+        const skip = (page - 1) * limit;
+
+        // Build search conditions
+        const where: any = {};
+
+        if (search) {
+            where.lemma = {
+                contains: search,
+                mode: 'insensitive'
+            };
+        }
+
+        if (glossary) {
+            where.glossary = glossary;
+        }
+
+        if (pos) {
+            where.pos = pos;
+        }
+
+        const [words, totalCount] = await Promise.all([
+            prisma.word.findMany({
+                where,
+                skip,
+                take: limit,
+                orderBy: { createdAt: 'desc' },
+                include: {
+                    translations: {
+                        include: {
+                            language: true,
+                            synonyms: true
+                        }
+                    }
+                }
+            }),
+            prisma.word.count({ where })
+        ]);
+
+        return NextResponse.json({
+            words,
+            totalCount,
+            totalPages: Math.ceil(totalCount / limit),
+            currentPage: page
+        });
+    } catch (error: any) {
+        console.error('Word listing error:', error);
+        return NextResponse.json(
+            { error: 'Failed to fetch words', details: error.message },
+            { status: 500 }
+        );
+    }
+}
 
 export async function POST(request: NextRequest) {
+    // Check authentication
+    const authError = await requireAuth(request);
+    if (authError) return authError;
+
     try {
         const body = await request.json();
 
@@ -37,10 +104,10 @@ export async function POST(request: NextRequest) {
             }
         });
 
-        // Create translations
+        // Create translations with synonyms
         if (body.translations && body.translations.length > 0) {
             for (const translation of body.translations) {
-                await prisma.translation.create({
+                const createdTranslation = await prisma.translation.create({
                     data: {
                         wordId: word.id,
                         languageId: translation.languageId,
@@ -49,6 +116,20 @@ export async function POST(request: NextRequest) {
                         example: translation.example ? sanitizeString(translation.example) : null
                     }
                 });
+
+                // Create synonyms if provided
+                if (translation.synonyms && Array.isArray(translation.synonyms) && translation.synonyms.length > 0) {
+                    for (const synonymText of translation.synonyms) {
+                        if (synonymText && synonymText.trim()) {
+                            await prisma.synonym.create({
+                                data: {
+                                    translationId: createdTranslation.id,
+                                    synonymText: sanitizeString(synonymText)
+                                }
+                            });
+                        }
+                    }
+                }
             }
         }
 
@@ -71,13 +152,14 @@ export async function POST(request: NextRequest) {
             // Continue even if FTS update fails
         }
 
-        // Get the created word with translations
+        // Get the created word with translations and synonyms
         const createdWord = await prisma.word.findUnique({
             where: { id: word.id },
             include: {
                 translations: {
                     include: {
-                        language: true
+                        language: true,
+                        synonyms: true
                     }
                 }
             }

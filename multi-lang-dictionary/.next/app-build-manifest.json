@@ -21,6 +21,16 @@
       "static/chunks/main-app.js",
       "static/chunks/app/api/search/route.js"
     ],
+    "/words/[id]/page": [
+      "static/chunks/webpack.js",
+      "static/chunks/main-app.js",
+      "static/chunks/app/words/[id]/page.js"
+    ],
+    "/api/words/[id]/route": [
+      "static/chunks/webpack.js",
+      "static/chunks/main-app.js",
+      "static/chunks/app/api/words/[id]/route.js"
+    ],
     "/glossary/page": [
       "static/chunks/webpack.js",
       "static/chunks/main-app.js",
@@ -30,11 +40,6 @@
       "static/chunks/webpack.js",
       "static/chunks/main-app.js",
       "static/chunks/app/api/glossary/route.js"
-    ],
-    "/admin/import/page": [
-      "static/chunks/webpack.js",
-      "static/chunks/main-app.js",
-      "static/chunks/app/admin/import/page.js"
     ]
   }
 }

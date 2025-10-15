@@ -194,8 +194,65 @@ After installation, verify everything works:
 - [ ] Glossary filter shows topics (Science, etc.)
 - [ ] Clicking a word card opens detail page
 - [ ] Word detail page shows translations in all languages
-- [ ] Admin import page accessible at `/admin/import`
 - [ ] About page shows project information
+
+## 👤 Admin Account Setup
+
+To access the admin dashboard, you need to create an admin account first.
+
+### Quick Setup (Interactive Mode - Recommended)
+
+```bash
+npm run create-admin:interactive
+```
+
+Follow the prompts to enter:
+- Username (3+ characters)
+- Password (6+ characters, 12+ recommended)
+- Email (optional)
+
+### Command Line Setup
+
+```bash
+npm run create-admin -- <username> <password> [email]
+```
+
+**Example:**
+```bash
+npm run create-admin -- admin SecurePassword123 admin@example.com
+```
+
+### Access Admin Dashboard
+
+After creating an account:
+1. Start the app: `npm run dev`
+2. Navigate to: `http://localhost:3000/admin/login`
+3. Login with your credentials
+4. Access the admin dashboard to manage vocabulary and imports
+
+### Managing Admin Accounts
+
+```bash
+# List all admin accounts
+npm run list-admins
+
+# Delete an admin account
+npm run delete-admin -- <username>
+```
+
+**For detailed documentation**, see:
+- [Admin Account Setup Guide](./ADMIN-ACCOUNT-SETUP.md) - Comprehensive guide
+- [Admin Quick Reference](./ADMIN-QUICK-REFERENCE.md) - Quick command reference
+- [Admin Script Test Report](./ADMIN-SCRIPT-TEST-REPORT.md) - Testing documentation
+
+### Admin Features
+
+Once logged in, admins can:
+- Import new language data from JSON files
+- Manage vocabulary entries
+- View system statistics
+- Access the vocabulary management dashboard
+- Monitor application status
 
 ## 📊 Database Schema
 
@@ -287,6 +344,12 @@ npm run setup-fts    # Set up FTS5 search table
 
 # Data Processing
 npm run parse-data   # Parse source language files
+
+# Admin Account Management
+npm run create-admin                 # Create admin account (CLI)
+npm run create-admin:interactive     # Create admin account (interactive)
+npm run list-admins                  # List all admin accounts
+npm run delete-admin                 # Delete admin account
 ```
 
 ## 📖 API Endpoints

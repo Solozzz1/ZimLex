@@ -1,9 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
+import { requireAuth } from '@/lib/authHelpers';
 import fs from 'fs';
 import path from 'path';
 
 export async function POST(request: NextRequest) {
+    // Check authentication
+    const authError = await requireAuth(request);
+    if (authError) return authError;
+
     try {
         const body = await request.json();
         const { fileName } = body;
@@ -38,9 +43,34 @@ export async function POST(request: NextRequest) {
             langIdMap[lang.code] = lang.id;
         });
 
+        console.log('Available language codes:', Object.keys(langIdMap));
+        console.log('Language ID map:', langIdMap);
+
+        // Check if languages exist
+        if (languages.length === 0) {
+            return NextResponse.json(
+                { error: 'No languages found in database. Please seed languages first.' },
+                { status: 400 }
+            );
+        }
+
+        let errors: string[] = [];
+
         // Import data
         for (const entry of data) {
             try {
+                // Validate language code exists
+                if (!entry.language_code) {
+                    errors.push(`Entry "${entry.lemma}" missing language_code`);
+                    continue;
+                }
+
+                const languageId = langIdMap[entry.language_code];
+                if (!languageId) {
+                    errors.push(`Language code "${entry.language_code}" not found for entry "${entry.lemma}". Available codes: ${Object.keys(langIdMap).join(', ')}`);
+                    continue;
+                }
+
                 // Create or find word
                 const word = await prisma.word.upsert({
                     where: {
@@ -64,28 +94,33 @@ export async function POST(request: NextRequest) {
                     where: {
                         wordId_languageId: {
                             wordId: word.id,
-                            languageId: langIdMap[entry.language_code]
+                            languageId: languageId
                         }
                     },
                     update: {
                         text: entry.translation,
-                        definition: entry.definition,
-                        example: entry.example
+                        definition: entry.definition || null,
+                        example: entry.example || null
                     },
                     create: {
                         wordId: word.id,
-                        languageId: langIdMap[entry.language_code],
+                        languageId: languageId,
                         text: entry.translation,
-                        definition: entry.definition,
-                        example: entry.example
+                        definition: entry.definition || null,
+                        example: entry.example || null
                     }
                 });
 
                 importedTranslations++;
             } catch (error) {
+                const errorMsg = error instanceof Error ? error.message : 'Unknown error';
                 console.error(`Error importing entry: ${entry.lemma}`, error);
+                errors.push(`Failed to import "${entry.lemma}": ${errorMsg}`);
             }
         }
+
+        // Log summary
+        console.log(`Import completed: ${importedWords} words, ${importedTranslations} translations, ${errors.length} errors`);
 
         // Rebuild FTS5 table (contentless tables need to be dropped and recreated)
         try {
@@ -123,7 +158,9 @@ export async function POST(request: NextRequest) {
             success: true,
             importedWords,
             importedTranslations,
-            fileName
+            fileName,
+            errors: errors.length > 0 ? errors.slice(0, 10) : undefined, // Return first 10 errors
+            totalErrors: errors.length
         });
 
     } catch (error) {

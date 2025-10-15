@@ -17,8 +17,7 @@ export async function GET(request: NextRequest) {
         const words = await prisma.word.findMany({
             where: {
                 lemma: {
-                    startsWith: queryLower,
-                    mode: 'insensitive'
+                    startsWith: queryLower
                 }
             },
             take: limit,
@@ -58,7 +57,7 @@ export async function GET(request: NextRequest) {
         console.error('Suggestions error:', error);
         const errorMessage = error instanceof Error ? error.message : 'Unknown error';
         console.error('Error details:', errorMessage);
-        
+
         return NextResponse.json(
             { error: 'Failed to fetch suggestions', details: errorMessage },
             { status: 500 }

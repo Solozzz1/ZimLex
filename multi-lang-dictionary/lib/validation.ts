@@ -114,6 +114,35 @@ export function validateTranslationData(data: any): { valid: boolean; error?: st
         return { valid: false, error: 'Example must be a string (max 2000 characters)' };
     }
 
+    // Validate synonyms if provided
+    if (data.synonyms) {
+        if (!Array.isArray(data.synonyms)) {
+            return { valid: false, error: 'Synonyms must be an array' };
+        }
+
+        for (const synonym of data.synonyms) {
+            if (!synonym || typeof synonym !== 'string' || synonym.trim().length === 0) {
+                return { valid: false, error: 'Each synonym must be a non-empty string' };
+            }
+            if (synonym.length > 200) {
+                return { valid: false, error: 'Synonym is too long (max 200 characters)' };
+            }
+        }
+    }
+
+    return { valid: true };
+}
+
+export function validatePartOfSpeech(pos: string): { valid: boolean; error?: string } {
+    if (!pos || typeof pos !== 'string') {
+        return { valid: true }; // POS is optional
+    }
+
+    const validPOS = ['noun', 'verb', 'adjective', 'adverb', 'pronoun', 'preposition', 'conjunction', 'interjection'];
+    if (!validPOS.includes(pos.toLowerCase())) {
+        return { valid: false, error: `Invalid part of speech. Must be one of: ${validPOS.join(', ')}` };
+    }
+
     return { valid: true };
 }
 

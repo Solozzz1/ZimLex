@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { validateWordId, validateWordData, validateTranslationData, sanitizeString } from '@/lib/validation';
+import { requireAuth } from '@/lib/authHelpers';
 
 export async function GET(
     request: NextRequest,
@@ -24,7 +25,8 @@ export async function GET(
             include: {
                 translations: {
                     include: {
-                        language: true
+                        language: true,
+                        synonyms: true
                     }
                 }
             }
@@ -65,6 +67,10 @@ export async function PUT(
     request: NextRequest,
     { params }: { params: Promise<{ id: string }> }
 ) {
+    // Check authentication
+    const authError = await requireAuth(request);
+    if (authError) return authError;
+
     try {
         const { id } = await params;
         const validation = validateWordId(id);
@@ -110,7 +116,7 @@ export async function PUT(
             }
         });
 
-        // Update translations if provided
+        // Update translations with synonyms if provided
         if (body.translations && Array.isArray(body.translations)) {
             for (const translation of body.translations) {
                 const translationValidation = validateTranslationData(translation);
@@ -121,7 +127,7 @@ export async function PUT(
                     );
                 }
 
-                await prisma.translation.upsert({
+                const upsertedTranslation = await prisma.translation.upsert({
                     where: {
                         wordId_languageId: {
                             wordId: wordId,
@@ -141,6 +147,28 @@ export async function PUT(
                         example: translation.example ? sanitizeString(translation.example) : null
                     }
                 });
+
+                // Update synonyms if provided
+                if (translation.synonyms !== undefined) {
+                    // Delete existing synonyms
+                    await prisma.synonym.deleteMany({
+                        where: { translationId: upsertedTranslation.id }
+                    });
+
+                    // Create new synonyms
+                    if (Array.isArray(translation.synonyms) && translation.synonyms.length > 0) {
+                        for (const synonymText of translation.synonyms) {
+                            if (synonymText && synonymText.trim()) {
+                                await prisma.synonym.create({
+                                    data: {
+                                        translationId: upsertedTranslation.id,
+                                        synonymText: sanitizeString(synonymText)
+                                    }
+                                });
+                            }
+                        }
+                    }
+                }
             }
         }
 
@@ -167,13 +195,14 @@ export async function PUT(
             console.error('FTS5 update error:', ftsError);
         }
 
-        // Get updated word with translations
+        // Get updated word with translations and synonyms
         const wordWithTranslations = await prisma.word.findUnique({
             where: { id: wordId },
             include: {
                 translations: {
                     include: {
-                        language: true
+                        language: true,
+                        synonyms: true
                     }
                 }
             }
@@ -202,6 +231,10 @@ export async function DELETE(
     request: NextRequest,
     { params }: { params: Promise<{ id: string }> }
 ) {
+    // Check authentication
+    const authError = await requireAuth(request);
+    if (authError) return authError;
+
     try {
         const { id } = await params;
         const validation = validateWordId(id);
