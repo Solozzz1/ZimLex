@@ -8,11 +8,12 @@
 npm install bcrypt
 ```
 
-### ✅ Issue: "Database schema conflicts"
+### ✅ Issue: "Database schema conflicts" or "no such table: word_search_config"
 **Solution:**
 ```bash
 npm run migrate:reset
 ```
+**Note:** The migration script now automatically handles this error by recreating the database if schema conflicts occur.
 
 ### ✅ Issue: "PowerShell script syntax errors"
 **Solution:**
