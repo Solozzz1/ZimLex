@@ -25,13 +25,17 @@ npm run migrate:reset
 .\migrate-windows-simple.ps1
 ```
 
-### ✅ Issue: "Environment variable not found"
+### ✅ Issue: "Environment variable not found: DATABASE_URL"
 **Solution:**
 ```bash
-# Ensure .env file exists
+# The migration script now automatically creates .env file
+npm run migrate:reset
+
+# Or manually create if needed
 echo "DATABASE_URL=file:./prisma/db/dev.db" > .env
 echo "NODE_ENV=development" >> .env
 ```
+**Note:** The migration script now automatically creates the .env file and loads environment variables properly.
 
 ## Step-by-Step Migration for New Machines
 
