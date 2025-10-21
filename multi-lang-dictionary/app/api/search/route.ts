@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
+import { validateUserSession } from '@/lib/auth';
+import { trackSearch } from '@/lib/personalization';
 
 export async function GET(request: NextRequest) {
     try {
@@ -28,6 +30,20 @@ export async function GET(request: NextRequest) {
             page,
             limit
         }));
+
+        // Track search for authenticated users
+        const token = request.cookies.get('user_token')?.value;
+        if (token) {
+            try {
+                const { valid, userId } = await validateUserSession(token);
+                if (valid && userId) {
+                    await trackSearch(userId, query, lang || undefined);
+                }
+            } catch (trackError) {
+                console.error('Search tracking error:', trackError);
+                // Don't fail the search if tracking fails
+            }
+        }
 
         return NextResponse.json(searchResult);
 

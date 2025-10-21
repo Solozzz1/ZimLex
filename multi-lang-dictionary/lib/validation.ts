@@ -149,3 +149,251 @@ export function validatePartOfSpeech(pos: string): { valid: boolean; error?: str
 export function sanitizeString(str: string): string {
     return str.trim().replace(/\s+/g, ' ');
 }
+
+// Enhanced form validation functions
+
+export interface ValidationResult {
+    valid: boolean;
+    error?: string;
+    field?: string;
+}
+
+export interface FieldValidation {
+    required?: boolean;
+    minLength?: number;
+    maxLength?: number;
+    pattern?: RegExp;
+    custom?: (value: any) => ValidationResult;
+}
+
+export function validateEmail(email: string): ValidationResult {
+    if (!email || typeof email !== 'string') {
+        return { valid: false, error: 'Email is required' };
+    }
+
+    const trimmed = email.trim();
+    if (trimmed.length === 0) {
+        return { valid: false, error: 'Email cannot be empty' };
+    }
+
+    if (trimmed.length > 254) {
+        return { valid: false, error: 'Email is too long (max 254 characters)' };
+    }
+
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(trimmed)) {
+        return { valid: false, error: 'Please enter a valid email address' };
+    }
+
+    return { valid: true };
+}
+
+export function validateUsername(username: string): ValidationResult {
+    if (!username || typeof username !== 'string') {
+        return { valid: false, error: 'Username is required' };
+    }
+
+    const trimmed = username.trim();
+    if (trimmed.length === 0) {
+        return { valid: false, error: 'Username cannot be empty' };
+    }
+
+    if (trimmed.length < 3) {
+        return { valid: false, error: 'Username must be at least 3 characters long' };
+    }
+
+    if (trimmed.length > 30) {
+        return { valid: false, error: 'Username must be less than 30 characters' };
+    }
+
+    const usernameRegex = /^[a-zA-Z0-9_-]+$/;
+    if (!usernameRegex.test(trimmed)) {
+        return { valid: false, error: 'Username can only contain letters, numbers, underscores, and hyphens' };
+    }
+
+    return { valid: true };
+}
+
+export function validatePassword(password: string, isRegistration = false): ValidationResult {
+    if (!password || typeof password !== 'string') {
+        return { valid: false, error: 'Password is required' };
+    }
+
+    if (password.length === 0) {
+        return { valid: false, error: 'Password cannot be empty' };
+    }
+
+    if (isRegistration) {
+        if (password.length < 6) {
+            return { valid: false, error: 'Password must be at least 6 characters long' };
+        }
+
+        if (password.length > 128) {
+            return { valid: false, error: 'Password is too long (max 128 characters)' };
+        }
+
+        // Check for at least one letter and one number
+        const hasLetter = /[a-zA-Z]/.test(password);
+        const hasNumber = /\d/.test(password);
+
+        if (!hasLetter || !hasNumber) {
+            return { valid: false, error: 'Password must contain at least one letter and one number' };
+        }
+    }
+
+    return { valid: true };
+}
+
+export function validatePasswordConfirmation(password: string, confirmPassword: string): ValidationResult {
+    if (!confirmPassword || typeof confirmPassword !== 'string') {
+        return { valid: false, error: 'Password confirmation is required' };
+    }
+
+    if (confirmPassword !== password) {
+        return { valid: false, error: 'Passwords do not match' };
+    }
+
+    return { valid: true };
+}
+
+export function validateUserType(userType: string): ValidationResult {
+    if (!userType || typeof userType !== 'string') {
+        return { valid: false, error: 'User type is required' };
+    }
+
+    const validTypes = ['student', 'lecturer'];
+    if (!validTypes.includes(userType)) {
+        return { valid: false, error: 'Invalid user type' };
+    }
+
+    return { valid: true };
+}
+
+export function validateTextInput(text: string, fieldName: string, options: {
+    required?: boolean;
+    minLength?: number;
+    maxLength?: number;
+    allowEmpty?: boolean;
+} = {}): ValidationResult {
+    const { required = true, minLength = 1, maxLength = 1000, allowEmpty = false } = options;
+
+    if (!text || typeof text !== 'string') {
+        if (required && !allowEmpty) {
+            return { valid: false, error: `${fieldName} is required` };
+        }
+        return { valid: true };
+    }
+
+    const trimmed = text.trim();
+    
+    if (required && trimmed.length === 0) {
+        return { valid: false, error: `${fieldName} cannot be empty` };
+    }
+
+    if (trimmed.length > 0 && trimmed.length < minLength) {
+        return { valid: false, error: `${fieldName} must be at least ${minLength} character${minLength > 1 ? 's' : ''} long` };
+    }
+
+    if (trimmed.length > maxLength) {
+        return { valid: false, error: `${fieldName} is too long (max ${maxLength} characters)` };
+    }
+
+    return { valid: true };
+}
+
+export function validateFileUpload(file: File | null, options: {
+    required?: boolean;
+    maxSize?: number; // in bytes
+    allowedTypes?: string[];
+} = {}): ValidationResult {
+    const { required = true, maxSize = 5 * 1024 * 1024, allowedTypes = ['.json'] } = options;
+
+    if (!file) {
+        if (required) {
+            return { valid: false, error: 'Please select a file' };
+        }
+        return { valid: true };
+    }
+
+    if (file.size > maxSize) {
+        const maxSizeMB = Math.round(maxSize / (1024 * 1024));
+        return { valid: false, error: `File size must be less than ${maxSizeMB}MB` };
+    }
+
+    const fileExtension = '.' + file.name.split('.').pop()?.toLowerCase();
+    if (!allowedTypes.includes(fileExtension)) {
+        return { valid: false, error: `File type not allowed. Allowed types: ${allowedTypes.join(', ')}` };
+    }
+
+    return { valid: true };
+}
+
+export function validateFormData(data: Record<string, any>, rules: Record<string, FieldValidation>): ValidationResult {
+    for (const [fieldName, fieldRules] of Object.entries(rules)) {
+        const value = data[fieldName];
+        
+        // Required field check
+        if (fieldRules.required && (!value || (typeof value === 'string' && value.trim().length === 0))) {
+            return { valid: false, error: `${fieldName} is required`, field: fieldName };
+        }
+
+        // Skip other validations if field is empty and not required
+        if (!value || (typeof value === 'string' && value.trim().length === 0)) {
+            continue;
+        }
+
+        // Min length check
+        if (fieldRules.minLength && typeof value === 'string' && value.length < fieldRules.minLength) {
+            return { valid: false, error: `${fieldName} must be at least ${fieldRules.minLength} characters long`, field: fieldName };
+        }
+
+        // Max length check
+        if (fieldRules.maxLength && typeof value === 'string' && value.length > fieldRules.maxLength) {
+            return { valid: false, error: `${fieldName} is too long (max ${fieldRules.maxLength} characters)`, field: fieldName };
+        }
+
+        // Pattern check
+        if (fieldRules.pattern && typeof value === 'string' && !fieldRules.pattern.test(value)) {
+            return { valid: false, error: `${fieldName} format is invalid`, field: fieldName };
+        }
+
+        // Custom validation
+        if (fieldRules.custom) {
+            const customResult = fieldRules.custom(value);
+            if (!customResult.valid) {
+                return { ...customResult, field: fieldName };
+            }
+        }
+    }
+
+    return { valid: true };
+}
+
+// Form-specific validation schemas
+export const userRegistrationSchema = {
+    email: { required: true, custom: validateEmail },
+    username: { required: true, custom: validateUsername },
+    password: { required: true, custom: (p: string) => validatePassword(p, true) },
+    confirmPassword: { required: true },
+    userType: { required: true, custom: validateUserType }
+};
+
+export const userLoginSchema = {
+    email: { required: true, custom: validateEmail },
+    password: { required: true, custom: validatePassword }
+};
+
+export const adminLoginSchema = {
+    username: { required: true, minLength: 1, maxLength: 50 },
+    password: { required: true, minLength: 1, maxLength: 128 }
+};
+
+export const manualEntrySchema = {
+    lemma: { required: true, minLength: 1, maxLength: 500 },
+    language_code: { required: true },
+    translation: { required: true, minLength: 1, maxLength: 1000 },
+    pos: { required: false, maxLength: 50 },
+    definition: { required: false, maxLength: 2000 },
+    example: { required: false, maxLength: 1000 },
+    glossary: { required: false, maxLength: 100 }
+};

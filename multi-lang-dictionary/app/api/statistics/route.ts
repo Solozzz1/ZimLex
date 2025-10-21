@@ -4,10 +4,12 @@ import { prisma } from '@/lib/db';
 export async function GET() {
     try {
         // Get total counts
-        const [totalWords, totalTranslations, totalLanguages] = await Promise.all([
+        const [totalWords, totalTranslations, totalLanguages, totalUsers, totalSearches] = await Promise.all([
             prisma.word.count(),
             prisma.translation.count(),
-            prisma.language.count()
+            prisma.language.count(),
+            prisma.user.count(),
+            prisma.searchHistory.count()
         ]);
 
         // Get words by glossary
@@ -51,10 +53,24 @@ export async function GET() {
             }
         });
 
+        // Get user type breakdown
+        const userTypeStats = await prisma.user.groupBy({
+            by: ['userType'],
+            _count: {
+                id: true
+            }
+        });
+
         return NextResponse.json({
             totalWords,
             totalTranslations,
             totalLanguages,
+            totalUsers,
+            totalSearches,
+            userTypeStats: userTypeStats.map(stat => ({
+                userType: stat.userType,
+                count: stat._count.id
+            })),
             wordsByGlossary: wordsByGlossary.map(g => ({
                 glossary: g.glossary || 'general',
                 count: g._count.id

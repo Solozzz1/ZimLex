@@ -57,6 +57,20 @@ export default function WordDetailPage() {
 
             const data = await response.json();
             setWord(data);
+
+            // Track word view for authenticated users
+            try {
+                await fetch('/api/user/word-views', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ wordId: parseInt(id) })
+                });
+            } catch (trackError) {
+                console.error('Word view tracking error:', trackError);
+                // Don't fail the page load if tracking fails
+            }
         } catch (error) {
             console.error('Error fetching word details:', error);
             setError('Failed to load word details');

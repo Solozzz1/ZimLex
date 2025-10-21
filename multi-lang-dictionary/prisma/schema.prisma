@@ -60,9 +60,50 @@ model Admin {
   updatedAt DateTime @updatedAt
 }
 
+model User {
+  id           Int            @id @default(autoincrement())
+  email        String         @unique
+  username     String         @unique
+  password     String
+  userType     String         // 'student' or 'lecturer'
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+  searchHistory SearchHistory[]
+  wordViews    WordView[]
+  sessions     UserSession[]
+}
+
+model SearchHistory {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  query     String
+  wordId    Int?     // null for general searches
+  language  String?
+  timestamp DateTime @default(now())
+}
+
+model WordView {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  wordId    Int
+  viewedAt  DateTime @default(now())
+  viewCount Int      @default(1)
+}
+
 model Session {
   id        String   @id @default(uuid())
   adminId   Int
+  token     String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+}
+
+model UserSession {
+  id        String   @id @default(uuid())
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   token     String   @unique
   expiresAt DateTime
   createdAt DateTime @default(now())

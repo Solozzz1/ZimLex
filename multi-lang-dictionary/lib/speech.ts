@@ -70,41 +70,100 @@ class SpeechService {
     public async speak(config: SpeechConfig): Promise<void> {
         if (!this.synthesis) {
             console.warn('Speech synthesis not supported in this browser');
-            return Promise.reject(new Error('Speech synthesis not available'));
+            return Promise.resolve(); // Resolve instead of reject to prevent errors
         }
 
         // Cancel any ongoing speech
         this.synthesis.cancel();
 
-        return new Promise((resolve, reject) => {
-            const utterance = new SpeechSynthesisUtterance(config.text);
+        return new Promise((resolve) => {
+            let resolved = false;
+            let timeout: NodeJS.Timeout | null = null;
 
-            // Find best voice for language
-            const voice = this.findBestVoice(config.languageCode);
-            if (voice) {
-                utterance.voice = voice;
-                utterance.lang = voice.lang;
-            } else {
-                utterance.lang = languageVoiceMap[config.languageCode]?.[0] || 'en-US';
-            }
+            try {
+                const utterance = new SpeechSynthesisUtterance(config.text);
 
-            // Set speech parameters
-            utterance.rate = config.rate || 0.9; // Slightly slower for clarity
-            utterance.pitch = config.pitch || 1.0;
-            utterance.volume = config.volume || 1.0;
+                // Set up timeout to prevent hanging
+                timeout = setTimeout(() => {
+                    if (!resolved) {
+                        resolved = true;
+                        console.warn('Speech synthesis timeout - resolving');
+                        this.synthesis?.cancel();
+                        resolve();
+                    }
+                }, 10000); // 10 second timeout
 
-            // Event handlers
-            utterance.onend = () => resolve();
-            utterance.onerror = (event) => {
-                console.error('Speech synthesis error:', event);
-                reject(new Error('Speech synthesis failed'));
-            };
+                // Find best voice for language
+                const voice = this.findBestVoice(config.languageCode);
+                if (voice) {
+                    utterance.voice = voice;
+                    utterance.lang = voice.lang;
+                } else {
+                    utterance.lang = languageVoiceMap[config.languageCode]?.[0] || 'en-US';
+                }
 
-            // Speak (with null check)
-            if (this.synthesis) {
-                this.synthesis.speak(utterance);
-            } else {
-                reject(new Error('Speech synthesis not available'));
+                // Set speech parameters
+                utterance.rate = config.rate || 0.9; // Slightly slower for clarity
+                utterance.pitch = config.pitch || 1.0;
+                utterance.volume = config.volume || 1.0;
+
+                // Event handlers with better error handling
+                utterance.onend = () => {
+                    if (!resolved) {
+                        resolved = true;
+                        if (timeout) clearTimeout(timeout);
+                        resolve();
+                    }
+                };
+
+                utterance.onerror = (event) => {
+                    if (!resolved) {
+                        resolved = true;
+                        if (timeout) clearTimeout(timeout);
+                        // Log error but don't throw - just resolve silently
+                        console.warn('Speech synthesis error (non-critical):', {
+                            error: event.error,
+                            type: event.type,
+                            charIndex: event.charIndex,
+                            charLength: event.charLength,
+                            elapsedTime: event.elapsedTime,
+                            name: event.name
+                        });
+                        resolve(); // Resolve instead of reject to prevent UI errors
+                    }
+                };
+
+                // Additional safety checks
+                utterance.onstart = () => {
+                    // Speech started successfully
+                };
+
+                utterance.onpause = () => {
+                    // Speech paused
+                };
+
+                utterance.onresume = () => {
+                    // Speech resumed
+                };
+
+                // Speak with additional safety checks
+                if (this.synthesis && config.text && config.text.trim().length > 0) {
+                    this.synthesis.speak(utterance);
+                } else {
+                    if (!resolved) {
+                        resolved = true;
+                        if (timeout) clearTimeout(timeout);
+                        console.warn('Cannot speak: invalid text or synthesis not available');
+                        resolve();
+                    }
+                }
+            } catch (error) {
+                if (!resolved) {
+                    resolved = true;
+                    if (timeout) clearTimeout(timeout);
+                    console.warn('Speech synthesis setup error (non-critical):', error);
+                    resolve(); // Resolve instead of reject
+                }
             }
         });
     }
@@ -151,15 +210,28 @@ export const speechService = new SpeechService();
 // Helper function for easy pronunciation
 export async function pronounce(text: string, languageCode: string = 'en'): Promise<void> {
     try {
+        // Validate input
+        if (!text || text.trim().length === 0) {
+            console.warn('Cannot pronounce empty text');
+            return;
+        }
+
+        // Check if speech is available
+        if (!speechService.isSupported()) {
+            console.warn('Speech synthesis not supported');
+            return;
+        }
+
         await speechService.speak({
-            text,
+            text: text.trim(),
             languageCode,
             rate: 0.85, // Slower for language learning
             pitch: 1.0,
             volume: 1.0
         });
     } catch (error) {
-        console.error('Pronunciation error:', error);
+        console.warn('Pronunciation error (non-critical):', error);
+        // Don't throw - just log and continue
     }
 }
 

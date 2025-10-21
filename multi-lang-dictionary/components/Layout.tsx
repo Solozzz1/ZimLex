@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import UserNav from './user/UserNav';
 
 interface LayoutProps {
     children: React.ReactNode;
@@ -50,6 +51,7 @@ export default function Layout({ children }: LayoutProps) {
                             >
                                 Admin
                             </Link>
+                            <UserNav />
                         </nav>
                     </div>
                 </div>

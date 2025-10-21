@@ -8,6 +8,9 @@ import WordCard from '@/components/WordCard';
 import LoadingSpinner from '@/components/LoadingSpinner';
 import ErrorMessage from '@/components/ErrorMessage';
 import EmptyState from '@/components/EmptyState';
+import PersonalizedSuggestions from '@/components/user/PersonalizedSuggestions';
+import SearchHistoryCard from '@/components/user/SearchHistoryCard';
+import { useUser } from '@/lib/hooks/useUser';
 
 interface Language {
     id: number;
@@ -43,6 +46,7 @@ interface SearchResponse {
 }
 
 export default function HomePage() {
+    const { user } = useUser();
     const [languages, setLanguages] = useState<Language[]>([]);
     const [searchResults, setSearchResults] = useState<SearchResult[]>([]);
     const [loading, setLoading] = useState(false);
@@ -292,44 +296,55 @@ export default function HomePage() {
 
                 {/* Welcome Message */}
                 {!searchQuery && (
-                    <div className="text-center py-12">
-                        <div className="relative w-48 h-32 mx-auto mb-6 rounded-xl overflow-hidden border border-slate-200">
-                            <Image
-                                src="/image02.jpg"
-                                alt="Welcome to the dictionary"
-                                fill
-                                className="object-cover opacity-90"
-                            />
-                            <div className="absolute inset-0 bg-gradient-to-t from-white/60 to-transparent" />
-                        </div>
-                        <h3 className="text-xl font-semibold text-gray-900 mb-4">
-                            Welcome to the Multi-Language Dictionary
-                        </h3>
-                        <div className="max-w-2xl mx-auto text-gray-600 space-y-2">
-                            <p>This dictionary contains thousands of scientific terms translated across multiple languages:</p>
-                            <div className="flex flex-wrap justify-center gap-4 mt-4">
-                                {Array.isArray(languages) && languages.map((lang) => (
-                                    <span
-                                        key={lang.code}
-                                        className="px-3 py-1 bg-blue-100 text-blue-800 text-sm font-medium rounded-full"
-                                    >
-                                        {lang.name}
-                                    </span>
-                                ))}
+                    <div className="space-y-8">
+                        {/* Personalized Content for Logged-in Users */}
+                        {user && (
+                            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                                <PersonalizedSuggestions userId={user.id} limit={6} />
+                                <SearchHistoryCard userId={user.id} limit={6} />
                             </div>
-                            <p className="mt-4 text-sm">
-                                Start by typing a word in the search box above to explore translations and definitions.
-                            </p>
-                            <div className="mt-6">
-                                <a
-                                    href="/glossary"
-                                    className="inline-flex items-center gap-2 px-6 py-3 bg-indigo-600 text-white font-semibold rounded-lg hover:bg-indigo-700 transition-colors no-underline shadow-md hover:shadow-lg"
-                                >
-                                    <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
-                                    </svg>
-                                    Explore Full Glossary
-                                </a>
+                        )}
+
+                        {/* Welcome Section */}
+                        <div className="text-center py-12">
+                            <div className="relative w-48 h-32 mx-auto mb-6 rounded-xl overflow-hidden border border-slate-200">
+                                <Image
+                                    src="/image02.jpg"
+                                    alt="Welcome to the dictionary"
+                                    fill
+                                    className="object-cover opacity-90"
+                                />
+                                <div className="absolute inset-0 bg-gradient-to-t from-white/60 to-transparent" />
+                            </div>
+                            <h3 className="text-xl font-semibold text-gray-900 mb-4">
+                                Welcome to the Multi-Language Dictionary
+                            </h3>
+                            <div className="max-w-2xl mx-auto text-gray-600 space-y-2">
+                                <p>This dictionary contains thousands of scientific terms translated across multiple languages:</p>
+                                <div className="flex flex-wrap justify-center gap-4 mt-4">
+                                    {Array.isArray(languages) && languages.map((lang) => (
+                                        <span
+                                            key={lang.code}
+                                            className="px-3 py-1 bg-blue-100 text-blue-800 text-sm font-medium rounded-full"
+                                        >
+                                            {lang.name}
+                                        </span>
+                                    ))}
+                                </div>
+                                <p className="mt-4 text-sm">
+                                    Start by typing a word in the search box above to explore translations and definitions.
+                                </p>
+                                <div className="mt-6">
+                                    <a
+                                        href="/glossary"
+                                        className="inline-flex items-center gap-2 px-6 py-3 bg-indigo-600 text-white font-semibold rounded-lg hover:bg-indigo-700 transition-colors no-underline shadow-md hover:shadow-lg"
+                                    >
+                                        <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                                        </svg>
+                                        Explore Full Glossary
+                                    </a>
+                                </div>
                             </div>
                         </div>
                     </div>

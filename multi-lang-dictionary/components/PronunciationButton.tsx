@@ -38,9 +38,10 @@ export default function PronunciationButton({
         try {
             setIsSpeaking(true);
             await pronounce(text, languageCode);
-            setIsSpeaking(false);
         } catch (error) {
-            console.error('Speech error:', error);
+            console.warn('Speech error (non-critical):', error);
+        } finally {
+            // Always reset speaking state
             setIsSpeaking(false);
         }
     };

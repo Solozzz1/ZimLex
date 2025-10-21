@@ -22,7 +22,17 @@
     "create-admin": "node scripts/create-admin.js",
     "create-admin:interactive": "node scripts/create-admin.js --interactive",
     "list-admins": "node scripts/create-admin.js --list",
-    "delete-admin": "node scripts/delete-admin.js"
+    "delete-admin": "node scripts/delete-admin.js",
+    "migrate": "node scripts/migrate-complete.js",
+    "migrate:reset": "node scripts/migrate-complete.js --reset-db",
+    "migrate:no-admin": "node scripts/migrate-complete.js --skip-admin",
+    "migrate:verbose": "node scripts/migrate-complete.js --verbose",
+    "migrate:windows": "powershell -ExecutionPolicy Bypass -File migrate-windows.ps1",
+    "migrate:windows:reset": "powershell -ExecutionPolicy Bypass -File migrate-windows.ps1 -ResetDatabase",
+    "migrate:windows:quick": "powershell -ExecutionPolicy Bypass -File migrate-windows.ps1 -QuickMode",
+    "migrate:unix": "bash migrate.sh",
+    "migrate:unix:reset": "bash migrate.sh --reset-db",
+    "migrate:unix:quick": "bash migrate.sh --quick"
   },
   "dependencies": {
     "@prisma/client": "^6.17.0",

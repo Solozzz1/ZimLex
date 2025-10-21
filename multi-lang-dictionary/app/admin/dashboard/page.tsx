@@ -15,6 +15,12 @@ interface Statistics {
     totalWords: number;
     totalTranslations: number;
     totalLanguages: number;
+    totalUsers: number;
+    totalSearches: number;
+    userTypeStats: Array<{
+        userType: string;
+        count: number;
+    }>;
 }
 
 export default function AdminDashboard() {
@@ -24,7 +30,10 @@ export default function AdminDashboard() {
     const [stats, setStats] = useState<Statistics>({
         totalWords: 0,
         totalTranslations: 0,
-        totalLanguages: 0
+        totalLanguages: 0,
+        totalUsers: 0,
+        totalSearches: 0,
+        userTypeStats: []
     });
 
     useEffect(() => {
@@ -58,7 +67,10 @@ export default function AdminDashboard() {
             setStats({
                 totalWords: data.totalWords || 0,
                 totalTranslations: data.totalTranslations || 0,
-                totalLanguages: data.totalLanguages || 0
+                totalLanguages: data.totalLanguages || 0,
+                totalUsers: data.totalUsers || 0,
+                totalSearches: data.totalSearches || 0,
+                userTypeStats: data.userTypeStats || []
             });
         } catch (error) {
             console.error('Failed to fetch statistics:', error);
@@ -113,7 +125,7 @@ export default function AdminDashboard() {
             {/* Main Content */}
             <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
                 {/* Quick Stats */}
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
                     <div className="bg-white rounded-lg shadow p-6 border border-gray-200">
                         <div className="flex items-center gap-4">
                             <div className="p-3 bg-blue-100 rounded-lg">
@@ -149,10 +161,54 @@ export default function AdminDashboard() {
                             </div>
                         </div>
                     </div>
+
+                    <div className="bg-white rounded-lg shadow p-6 border border-gray-200">
+                        <div className="flex items-center gap-4">
+                            <div className="p-3 bg-orange-100 rounded-lg">
+                                <FaUsers className="w-6 h-6 text-orange-600" />
+                            </div>
+                            <div>
+                                <p className="text-sm text-gray-600">Total Users</p>
+                                <p className="text-2xl font-bold text-gray-900">{stats.totalUsers.toLocaleString()}</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className="bg-white rounded-lg shadow p-6 border border-gray-200">
+                        <div className="flex items-center gap-4">
+                            <div className="p-3 bg-indigo-100 rounded-lg">
+                                <FaChartBar className="w-6 h-6 text-indigo-600" />
+                            </div>
+                            <div>
+                                <p className="text-sm text-gray-600">Total Searches</p>
+                                <p className="text-2xl font-bold text-gray-900">{stats.totalSearches.toLocaleString()}</p>
+                            </div>
+                        </div>
+                    </div>
                 </div>
 
+                {/* User Type Breakdown */}
+                {stats.userTypeStats.length > 0 && (
+                    <div className="bg-white rounded-lg shadow p-6 border border-gray-200 mb-8">
+                        <h3 className="text-lg font-semibold text-gray-900 mb-4">User Breakdown</h3>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            {stats.userTypeStats.map((stat) => (
+                                <div key={stat.userType} className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+                                    <div>
+                                        <p className="font-medium text-gray-900 capitalize">{stat.userType}s</p>
+                                        <p className="text-sm text-gray-600">Registered users</p>
+                                    </div>
+                                    <div className="text-2xl font-bold text-blue-600">
+                                        {stat.count.toLocaleString()}
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                )}
+
                 {/* Action Cards */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                     <Link href="/admin/vocabulary">
                         <div className="bg-white rounded-lg shadow-md p-6 border border-gray-200 hover:shadow-lg transition-shadow cursor-pointer">
                             <div className="flex items-start gap-4">
@@ -183,6 +239,24 @@ export default function AdminDashboard() {
                                     </h3>
                                     <p className="text-sm text-gray-600">
                                         Bulk import words from JSON files
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </Link>
+
+                    <Link href="/admin/analytics">
+                        <div className="bg-white rounded-lg shadow-md p-6 border border-gray-200 hover:shadow-lg transition-shadow cursor-pointer">
+                            <div className="flex items-start gap-4">
+                                <div className="p-3 bg-amber-100 rounded-lg">
+                                    <FaChartBar className="w-6 h-6 text-amber-600" />
+                                </div>
+                                <div className="flex-1">
+                                    <h3 className="text-lg font-semibold text-gray-900 mb-2">
+                                        Analytics
+                                    </h3>
+                                    <p className="text-sm text-gray-600">
+                                        View detailed user and search analytics
                                     </p>
                                 </div>
                             </div>

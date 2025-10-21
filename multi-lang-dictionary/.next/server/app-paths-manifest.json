@@ -1,9 +1,7 @@
 {
-  "/api/languages/route": "app/api/languages/route.js",
-  "/api/search/route": "app/api/search/route.js",
-  "/api/words/[id]/route": "app/api/words/[id]/route.js",
-  "/api/glossary/route": "app/api/glossary/route.js",
   "/page": "app/page.js",
-  "/words/[id]/page": "app/words/[id]/page.js",
-  "/glossary/page": "app/glossary/page.js"
+  "/glossary/page": "app/glossary/page.js",
+  "/user/profile/page": "app/user/profile/page.js",
+  "/admin/login/page": "app/admin/login/page.js",
+  "/about/page": "app/about/page.js"
 }
