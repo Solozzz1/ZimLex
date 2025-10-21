@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
+import { validateSearchQuery } from '@/lib/validation';
 
 interface SearchBoxProps {
     onSearch: (query: string, language?: string, glossary?: string) => void;
@@ -33,6 +34,7 @@ export default function SearchBox({
     const [showSuggestions, setShowSuggestions] = useState(false);
     const [selectedIndex, setSelectedIndex] = useState(-1);
     const [loadingSuggestions, setLoadingSuggestions] = useState(false);
+    const [queryError, setQueryError] = useState<string | null>(null);
     const debounceTimerRef = useRef<NodeJS.Timeout>();
     const searchBoxRef = useRef<HTMLDivElement>(null);
 
@@ -64,7 +66,7 @@ export default function SearchBox({
                     limit: '8',
                     page: '1'
                 });
-                
+
                 if (selectedLanguage) {
                     params.append('lang', selectedLanguage);
                 }
@@ -72,7 +74,7 @@ export default function SearchBox({
                 // Use the search API which we know works
                 const response = await fetch(`/api/search?${params}`);
                 const data = await response.json();
-                
+
                 if (data.results && Array.isArray(data.results)) {
                     // Convert search results to suggestions format
                     const convertedSuggestions = data.results.map((word: any) => ({
@@ -81,7 +83,7 @@ export default function SearchBox({
                         languageCount: word.translations?.length || 0,
                         sampleTranslation: word.translations?.[0]?.text || ''
                     }));
-                    
+
                     setSuggestions(convertedSuggestions);
                     setShowSuggestions(true);
                 }
@@ -114,10 +116,18 @@ export default function SearchBox({
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
-        if (query.trim()) {
-            onSearch(query.trim(), selectedLanguage || undefined, selectedGlossary || undefined);
-            setShowSuggestions(false);
+        const trimmedQuery = query.trim();
+
+        // Validate search query
+        const validation = validateSearchQuery(trimmedQuery);
+        if (!validation.valid) {
+            setQueryError(validation.error || 'Invalid search query');
+            return;
         }
+
+        setQueryError(null);
+        onSearch(trimmedQuery, selectedLanguage || undefined, selectedGlossary || undefined);
+        setShowSuggestions(false);
     };
 
     const handleSuggestionClick = (suggestion: Suggestion) => {
@@ -132,7 +142,7 @@ export default function SearchBox({
         switch (e.key) {
             case 'ArrowDown':
                 e.preventDefault();
-                setSelectedIndex(prev => 
+                setSelectedIndex(prev =>
                     prev < suggestions.length - 1 ? prev + 1 : prev
                 );
                 break;
@@ -178,7 +188,8 @@ export default function SearchBox({
                                     onKeyDown={handleKeyDown}
                                     onFocus={() => query.trim().length >= 2 && suggestions.length > 0 && setShowSuggestions(true)}
                                     placeholder="Search words across all languages..."
-                                    className="w-full pl-11 pr-24 py-3 text-base border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white placeholder:text-slate-400 shadow-sm"
+                                    className={`w-full pl-11 pr-24 py-3 text-base border rounded-xl focus:ring-2 focus:border-blue-500 bg-white placeholder:text-slate-400 shadow-sm ${queryError ? 'border-red-300 focus:ring-red-500' : 'border-slate-300 focus:ring-blue-500'
+                                        }`}
                                     disabled={loading}
                                     autoComplete="off"
                                 />
@@ -197,7 +208,7 @@ export default function SearchBox({
                                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
                                     </button>
                                 )}
-                                
+
                                 {/* Autocomplete Suggestions Dropdown */}
                                 {showSuggestions && suggestions.length > 0 && (
                                     <div className="absolute top-full left-0 right-0 mt-2 bg-white rounded-lg shadow-xl border border-slate-200 overflow-hidden z-50 max-h-80 overflow-y-auto">
@@ -206,9 +217,8 @@ export default function SearchBox({
                                                 key={suggestion.id}
                                                 type="button"
                                                 onClick={() => handleSuggestionClick(suggestion)}
-                                                className={`w-full text-left px-4 py-3 hover:bg-blue-50 transition-colors border-b border-slate-100 last:border-b-0 ${
-                                                    index === selectedIndex ? 'bg-blue-50' : ''
-                                                }`}
+                                                className={`w-full text-left px-4 py-3 hover:bg-blue-50 transition-colors border-b border-slate-100 last:border-b-0 ${index === selectedIndex ? 'bg-blue-50' : ''
+                                                    }`}
                                                 onMouseEnter={() => setSelectedIndex(index)}
                                             >
                                                 <div className="flex items-start justify-between gap-3">
@@ -307,6 +317,12 @@ export default function SearchBox({
                             </div>
                         )}
                     </div>
+                    {/* Error message */}
+                    {queryError && (
+                        <p className="mt-2 text-sm text-red-600">
+                            {queryError}
+                        </p>
+                    )}
                 </div>
             </form>
         </div>

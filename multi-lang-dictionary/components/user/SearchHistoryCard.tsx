@@ -20,8 +20,10 @@ export default function SearchHistoryCard({ userId, limit = 10 }: SearchHistoryC
     const [history, setHistory] = useState<SearchHistoryItem[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
+    const [mounted, setMounted] = useState(false);
 
     useEffect(() => {
+        setMounted(true);
         fetchHistory();
     }, [userId, limit]);
 
@@ -46,6 +48,8 @@ export default function SearchHistoryCard({ userId, limit = 10 }: SearchHistoryC
     };
 
     const formatTimestamp = (timestamp: string) => {
+        if (!mounted) return ''; // Prevent hydration mismatch
+
         const date = new Date(timestamp);
         const now = new Date();
         const diffInHours = Math.floor((now.getTime() - date.getTime()) / (1000 * 60 * 60));

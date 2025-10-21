@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useUser } from '@/lib/hooks/useUser';
 import { FaUser, FaSignOutAlt, FaCog, FaSignInAlt } from 'react-icons/fa';
@@ -8,13 +8,19 @@ import { FaUser, FaSignOutAlt, FaCog, FaSignInAlt } from 'react-icons/fa';
 export default function UserNav() {
     const { user, loading, logout } = useUser();
     const [showDropdown, setShowDropdown] = useState(false);
+    const [mounted, setMounted] = useState(false);
+
+    useEffect(() => {
+        setMounted(true);
+    }, []);
 
     const handleLogout = async () => {
         await logout();
         setShowDropdown(false);
     };
 
-    if (loading) {
+    // Show loading state during SSR and initial client render
+    if (!mounted || loading) {
         return (
             <div className="flex items-center">
                 <div className="animate-pulse bg-gray-200 h-8 w-20 rounded"></div>

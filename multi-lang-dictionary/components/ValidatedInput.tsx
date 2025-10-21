@@ -33,11 +33,11 @@ interface ValidatedSelectProps extends React.SelectHTMLAttributes<HTMLSelectElem
 const ValidatedInput = forwardRef<HTMLInputElement, ValidatedInputProps>(
     ({ label, error, touched, showError = true, icon, helpText, required, className = '', ...props }, ref) => {
         const hasError = showError && touched && error;
-        
+
         const inputClasses = `
             appearance-none rounded-lg relative block w-full pl-10 pr-3 py-2 border 
-            ${hasError 
-                ? 'border-red-300 placeholder-red-400 text-red-900 focus:ring-red-500 focus:border-red-500' 
+            ${hasError
+                ? 'border-red-300 placeholder-red-400 text-red-900 focus:ring-red-500 focus:border-red-500'
                 : 'border-gray-300 placeholder-gray-500 text-gray-900 focus:ring-blue-500 focus:border-blue-500'
             } 
             focus:outline-none focus:z-10 sm:text-sm transition-colors
@@ -82,11 +82,11 @@ ValidatedInput.displayName = 'ValidatedInput';
 const ValidatedTextarea = forwardRef<HTMLTextAreaElement, ValidatedTextareaProps>(
     ({ label, error, touched, showError = true, helpText, required, className = '', ...props }, ref) => {
         const hasError = showError && touched && error;
-        
+
         const textareaClasses = `
             w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-offset-0 transition-colors
-            ${hasError 
-                ? 'border-red-300 placeholder-red-400 text-red-900 focus:ring-red-500 focus:border-red-500' 
+            ${hasError
+                ? 'border-red-300 placeholder-red-400 text-red-900 focus:ring-red-500 focus:border-red-500'
                 : 'border-gray-300 placeholder-gray-500 text-gray-900 focus:ring-blue-500 focus:border-blue-500'
             } 
             ${className}
@@ -125,11 +125,11 @@ ValidatedTextarea.displayName = 'ValidatedTextarea';
 const ValidatedSelect = forwardRef<HTMLSelectElement, ValidatedSelectProps>(
     ({ label, error, touched, showError = true, helpText, required, options, className = '', ...props }, ref) => {
         const hasError = showError && touched && error;
-        
+
         const selectClasses = `
             appearance-none rounded-lg relative block w-full pl-10 pr-3 py-2 border 
-            ${hasError 
-                ? 'border-red-300 text-red-900 focus:ring-red-500 focus:border-red-500' 
+            ${hasError
+                ? 'border-red-300 text-red-900 focus:ring-red-500 focus:border-red-500'
                 : 'border-gray-300 text-gray-900 focus:ring-blue-500 focus:border-blue-500'
             } 
             focus:outline-none focus:z-10 sm:text-sm transition-colors

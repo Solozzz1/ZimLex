@@ -145,8 +145,8 @@ export function useFormValidation({
     });
 
     // Check if form is valid
-    const isValid = Object.values(errors).every(error => error === null) && 
-                   Object.values(formState).every(field => field.touched);
+    const isValid = Object.values(errors).every(error => error === null) &&
+        Object.values(formState).every(field => field.touched);
 
     return {
         formState,

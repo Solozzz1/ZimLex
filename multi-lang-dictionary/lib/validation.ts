@@ -285,7 +285,7 @@ export function validateTextInput(text: string, fieldName: string, options: {
     }
 
     const trimmed = text.trim();
-    
+
     if (required && trimmed.length === 0) {
         return { valid: false, error: `${fieldName} cannot be empty` };
     }
@@ -331,7 +331,7 @@ export function validateFileUpload(file: File | null, options: {
 export function validateFormData(data: Record<string, any>, rules: Record<string, FieldValidation>): ValidationResult {
     for (const [fieldName, fieldRules] of Object.entries(rules)) {
         const value = data[fieldName];
-        
+
         // Required field check
         if (fieldRules.required && (!value || (typeof value === 'string' && value.trim().length === 0))) {
             return { valid: false, error: `${fieldName} is required`, field: fieldName };

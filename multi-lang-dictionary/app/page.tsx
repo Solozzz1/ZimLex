@@ -57,9 +57,11 @@ export default function HomePage() {
     const [currentPage, setCurrentPage] = useState(1);
     const [totalPages, setTotalPages] = useState(0);
     const [error, setError] = useState<string | null>(null);
+    const [mounted, setMounted] = useState(false);
 
     // Load languages on component mount
     useEffect(() => {
+        setMounted(true);
         fetchLanguages();
     }, []);
 
@@ -298,7 +300,7 @@ export default function HomePage() {
                 {!searchQuery && (
                     <div className="space-y-8">
                         {/* Personalized Content for Logged-in Users */}
-                        {user && (
+                        {mounted && user && (
                             <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
                                 <PersonalizedSuggestions userId={user.id} limit={6} />
                                 <SearchHistoryCard userId={user.id} limit={6} />

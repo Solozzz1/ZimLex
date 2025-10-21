@@ -4,6 +4,9 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { FaArrowLeft, FaFileUpload, FaDatabase, FaCheckCircle, FaExclamationTriangle, FaEdit } from 'react-icons/fa';
+import { useFormValidation } from '@/lib/hooks/useFormValidation';
+import { manualEntrySchema } from '@/lib/validation';
+import { ValidatedInput, ValidatedTextarea, ValidatedSelect } from '@/components/ValidatedInput';
 
 interface ImportResult {
     success: boolean;
@@ -34,15 +37,26 @@ export default function ImportPage() {
     const [error, setError] = useState<string | null>(null);
     const [importMode, setImportMode] = useState<'predefined' | 'upload' | 'manual'>('predefined');
 
-    // Manual entry form state
-    const [manualEntry, setManualEntry] = useState<ManualEntry>({
-        lemma: '',
-        pos: '',
-        language_code: '',
-        translation: '',
-        definition: '',
-        example: '',
-        glossary: 'science'
+    // Manual entry form validation
+    const {
+        formState: manualFormState,
+        errors: manualErrors,
+        setFieldValue: setManualFieldValue,
+        setFieldTouched: setManualFieldTouched,
+        validateForm: validateManualForm,
+        resetForm: resetManualForm
+    } = useFormValidation({
+        initialValues: {
+            lemma: '',
+            pos: '',
+            language_code: '',
+            translation: '',
+            definition: '',
+            example: '',
+            glossary: 'science'
+        },
+        validationSchema: manualEntrySchema,
+        validateOnBlur: true
     });
 
     const availableFiles = [
@@ -93,9 +107,14 @@ export default function ImportPage() {
         }
     };
 
-    const updateManualEntry = (field: keyof ManualEntry, value: string) => {
-        setManualEntry(prev => ({ ...prev, [field]: value }));
+    const handleManualFieldChange = (field: string) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
+        const value = e.target.value;
+        setManualFieldValue(field, value);
         setError(null);
+    };
+
+    const handleManualFieldBlur = (field: string) => () => {
+        setManualFieldTouched(field, true);
     };
 
     const handleImportPredefined = async () => {
@@ -180,25 +199,29 @@ export default function ImportPage() {
     };
 
     const handleManualImport = async () => {
-        // Validate required fields
-        if (!manualEntry.lemma.trim()) {
-            setError('Word (Lemma) is required');
-            return;
-        }
-        if (!manualEntry.language_code) {
-            setError('Language is required');
-            return;
-        }
-        if (!manualEntry.translation.trim()) {
-            setError('Translation is required');
-            return;
-        }
-
         setLoading(true);
         setError(null);
         setResult(null);
 
+        // Validate all fields
+        const validation = validateManualForm();
+        if (!validation.valid) {
+            setError(validation.error || 'Please fix the errors below');
+            setLoading(false);
+            return;
+        }
+
         try {
+            const manualEntry: ManualEntry = {
+                lemma: manualFormState.lemma.value,
+                pos: manualFormState.pos.value,
+                language_code: manualFormState.language_code.value,
+                translation: manualFormState.translation.value,
+                definition: manualFormState.definition.value,
+                example: manualFormState.example.value,
+                glossary: manualFormState.glossary.value
+            };
+
             const response = await fetch('/api/import/upload', {
                 method: 'POST',
                 headers: {
@@ -219,15 +242,7 @@ export default function ImportPage() {
             setResult(responseData);
 
             // Reset form on success
-            setManualEntry({
-                lemma: '',
-                pos: '',
-                language_code: '',
-                translation: '',
-                definition: '',
-                example: '',
-                glossary: 'science'
-            });
+            resetManualForm();
         } catch (error) {
             console.error('Import error:', error);
             setError(error instanceof Error ? error.message : 'Import failed');
@@ -292,8 +307,8 @@ export default function ImportPage() {
                                 setResult(null);
                             }}
                             className={`p-4 border-2 rounded-lg transition-colors ${importMode === 'predefined'
-                                    ? 'border-blue-600 bg-blue-50'
-                                    : 'border-gray-300 hover:border-gray-400'
+                                ? 'border-blue-600 bg-blue-50'
+                                : 'border-gray-300 hover:border-gray-400'
                                 }`}
                         >
                             <div className="flex items-center gap-3">
@@ -311,8 +326,8 @@ export default function ImportPage() {
                                 setResult(null);
                             }}
                             className={`p-4 border-2 rounded-lg transition-colors ${importMode === 'upload'
-                                    ? 'border-blue-600 bg-blue-50'
-                                    : 'border-gray-300 hover:border-gray-400'
+                                ? 'border-blue-600 bg-blue-50'
+                                : 'border-gray-300 hover:border-gray-400'
                                 }`}
                         >
                             <div className="flex items-center gap-3">
@@ -330,8 +345,8 @@ export default function ImportPage() {
                                 setResult(null);
                             }}
                             className={`p-4 border-2 rounded-lg transition-colors ${importMode === 'manual'
-                                    ? 'border-blue-600 bg-blue-50'
-                                    : 'border-gray-300 hover:border-gray-400'
+                                ? 'border-blue-600 bg-blue-50'
+                                : 'border-gray-300 hover:border-gray-400'
                                 }`}
                         >
                             <div className="flex items-center gap-3">
@@ -446,129 +461,132 @@ export default function ImportPage() {
                             <div className="space-y-4">
                                 <h3 className="font-semibold text-gray-900 mb-3">Word Information</h3>
 
-                                <div>
-                                    <label className="block text-sm font-medium text-gray-700 mb-2">
-                                        Word (Lemma) <span className="text-red-500">*</span>
-                                    </label>
-                                    <input
-                                        type="text"
-                                        value={manualEntry.lemma}
-                                        onChange={(e) => updateManualEntry('lemma', e.target.value)}
-                                        placeholder="e.g., Science"
-                                        disabled={loading}
-                                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                                        maxLength={500}
-                                    />
-                                    <p className="text-xs text-gray-500 mt-1">The word in English (1-500 characters)</p>
-                                </div>
+                                <ValidatedInput
+                                    id="lemma"
+                                    name="lemma"
+                                    type="text"
+                                    label="Word (Lemma)"
+                                    required
+                                    value={manualFormState.lemma.value}
+                                    onChange={handleManualFieldChange('lemma')}
+                                    onBlur={handleManualFieldBlur('lemma')}
+                                    error={manualErrors.lemma}
+                                    touched={manualFormState.lemma.touched}
+                                    placeholder="e.g., Science"
+                                    disabled={loading}
+                                    maxLength={500}
+                                    helpText="The word in English (1-500 characters)"
+                                />
 
-                                <div>
-                                    <label className="block text-sm font-medium text-gray-700 mb-2">
-                                        Part of Speech
-                                    </label>
-                                    <select
-                                        value={manualEntry.pos}
-                                        onChange={(e) => updateManualEntry('pos', e.target.value)}
-                                        disabled={loading}
-                                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                                    >
-                                        <option value="">Select part of speech...</option>
-                                        {partsOfSpeech.map((pos) => (
-                                            <option key={pos} value={pos}>
-                                                {pos.charAt(0).toUpperCase() + pos.slice(1)}
-                                            </option>
-                                        ))}
-                                    </select>
-                                    <p className="text-xs text-gray-500 mt-1">Optional: noun, verb, adjective, etc.</p>
-                                </div>
+                                <ValidatedSelect
+                                    id="pos"
+                                    name="pos"
+                                    label="Part of Speech"
+                                    value={manualFormState.pos.value}
+                                    onChange={handleManualFieldChange('pos')}
+                                    onBlur={handleManualFieldBlur('pos')}
+                                    error={manualErrors.pos}
+                                    touched={manualFormState.pos.touched}
+                                    disabled={loading}
+                                    options={[
+                                        { value: '', label: 'Select part of speech...' },
+                                        ...partsOfSpeech.map(pos => ({
+                                            value: pos,
+                                            label: pos.charAt(0).toUpperCase() + pos.slice(1)
+                                        }))
+                                    ]}
+                                    helpText="Optional: noun, verb, adjective, etc."
+                                />
 
-                                <div>
-                                    <label className="block text-sm font-medium text-gray-700 mb-2">
-                                        Glossary Category
-                                    </label>
-                                    <input
-                                        type="text"
-                                        value={manualEntry.glossary}
-                                        onChange={(e) => updateManualEntry('glossary', e.target.value)}
-                                        placeholder="e.g., science"
-                                        disabled={loading}
-                                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                                    />
-                                    <p className="text-xs text-gray-500 mt-1">Defaults to "science"</p>
-                                </div>
+                                <ValidatedInput
+                                    id="glossary"
+                                    name="glossary"
+                                    type="text"
+                                    label="Glossary Category"
+                                    value={manualFormState.glossary.value}
+                                    onChange={handleManualFieldChange('glossary')}
+                                    onBlur={handleManualFieldBlur('glossary')}
+                                    error={manualErrors.glossary}
+                                    touched={manualFormState.glossary.touched}
+                                    placeholder="e.g., science"
+                                    disabled={loading}
+                                    helpText="Defaults to 'science'"
+                                />
                             </div>
 
                             {/* Column 2: Translation Information */}
                             <div className="space-y-4">
                                 <h3 className="font-semibold text-gray-900 mb-3">Translation Information</h3>
 
-                                <div>
-                                    <label className="block text-sm font-medium text-gray-700 mb-2">
-                                        Language <span className="text-red-500">*</span>
-                                    </label>
-                                    <select
-                                        value={manualEntry.language_code}
-                                        onChange={(e) => updateManualEntry('language_code', e.target.value)}
-                                        disabled={loading}
-                                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                                    >
-                                        <option value="">Select language...</option>
-                                        {languages.map((lang) => (
-                                            <option key={lang.code} value={lang.code}>
-                                                {lang.name} ({lang.code})
-                                            </option>
-                                        ))}
-                                    </select>
-                                    <p className="text-xs text-gray-500 mt-1">The translation language</p>
-                                </div>
+                                <ValidatedSelect
+                                    id="language_code"
+                                    name="language_code"
+                                    label="Language"
+                                    required
+                                    value={manualFormState.language_code.value}
+                                    onChange={handleManualFieldChange('language_code')}
+                                    onBlur={handleManualFieldBlur('language_code')}
+                                    error={manualErrors.language_code}
+                                    touched={manualFormState.language_code.touched}
+                                    disabled={loading}
+                                    options={[
+                                        { value: '', label: 'Select language...' },
+                                        ...languages.map(lang => ({
+                                            value: lang.code,
+                                            label: `${lang.name} (${lang.code})`
+                                        }))
+                                    ]}
+                                    helpText="The translation language"
+                                />
 
-                                <div>
-                                    <label className="block text-sm font-medium text-gray-700 mb-2">
-                                        Translation <span className="text-red-500">*</span>
-                                    </label>
-                                    <input
-                                        type="text"
-                                        value={manualEntry.translation}
-                                        onChange={(e) => updateManualEntry('translation', e.target.value)}
-                                        placeholder="e.g., Sainzi"
-                                        disabled={loading}
-                                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                                        maxLength={1000}
-                                    />
-                                    <p className="text-xs text-gray-500 mt-1">The translated word (1-1000 characters)</p>
-                                </div>
+                                <ValidatedInput
+                                    id="translation"
+                                    name="translation"
+                                    type="text"
+                                    label="Translation"
+                                    required
+                                    value={manualFormState.translation.value}
+                                    onChange={handleManualFieldChange('translation')}
+                                    onBlur={handleManualFieldBlur('translation')}
+                                    error={manualErrors.translation}
+                                    touched={manualFormState.translation.touched}
+                                    placeholder="e.g., Sainzi"
+                                    disabled={loading}
+                                    maxLength={1000}
+                                    helpText="The translated word (1-1000 characters)"
+                                />
 
-                                <div>
-                                    <label className="block text-sm font-medium text-gray-700 mb-2">
-                                        Definition
-                                    </label>
-                                    <textarea
-                                        value={manualEntry.definition}
-                                        onChange={(e) => updateManualEntry('definition', e.target.value)}
-                                        placeholder="Optional definition..."
-                                        disabled={loading}
-                                        rows={3}
-                                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                                        maxLength={2000}
-                                    />
-                                    <p className="text-xs text-gray-500 mt-1">Optional: Up to 2000 characters</p>
-                                </div>
+                                <ValidatedTextarea
+                                    id="definition"
+                                    name="definition"
+                                    label="Definition"
+                                    value={manualFormState.definition.value}
+                                    onChange={handleManualFieldChange('definition')}
+                                    onBlur={handleManualFieldBlur('definition')}
+                                    error={manualErrors.definition}
+                                    touched={manualFormState.definition.touched}
+                                    placeholder="Optional definition..."
+                                    disabled={loading}
+                                    rows={3}
+                                    maxLength={2000}
+                                    helpText="Optional: Up to 2000 characters"
+                                />
 
-                                <div>
-                                    <label className="block text-sm font-medium text-gray-700 mb-2">
-                                        Example Sentence
-                                    </label>
-                                    <textarea
-                                        value={manualEntry.example}
-                                        onChange={(e) => updateManualEntry('example', e.target.value)}
-                                        placeholder="Optional example sentence..."
-                                        disabled={loading}
-                                        rows={2}
-                                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                                        maxLength={1000}
-                                    />
-                                    <p className="text-xs text-gray-500 mt-1">Optional: Up to 1000 characters</p>
-                                </div>
+                                <ValidatedTextarea
+                                    id="example"
+                                    name="example"
+                                    label="Example Sentence"
+                                    value={manualFormState.example.value}
+                                    onChange={handleManualFieldChange('example')}
+                                    onBlur={handleManualFieldBlur('example')}
+                                    error={manualErrors.example}
+                                    touched={manualFormState.example.touched}
+                                    placeholder="Optional example sentence..."
+                                    disabled={loading}
+                                    rows={2}
+                                    maxLength={1000}
+                                    helpText="Optional: Up to 1000 characters"
+                                />
                             </div>
                         </div>
 
@@ -576,7 +594,7 @@ export default function ImportPage() {
                         <div className="mt-6 pt-6 border-t">
                             <button
                                 onClick={handleImport}
-                                disabled={loading || !manualEntry.lemma.trim() || !manualEntry.language_code || !manualEntry.translation.trim()}
+                                disabled={loading || !manualFormState.lemma.value.trim() || !manualFormState.language_code.value || !manualFormState.translation.value.trim()}
                                 className="px-6 py-3 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center gap-2"
                             >
                                 <FaEdit className="w-4 h-4" />

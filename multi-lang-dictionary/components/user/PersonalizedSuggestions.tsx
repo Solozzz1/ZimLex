@@ -22,8 +22,10 @@ export default function PersonalizedSuggestions({ userId, limit = 8 }: Personali
     const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
+    const [mounted, setMounted] = useState(false);
 
     useEffect(() => {
+        setMounted(true);
         fetchSuggestions();
     }, [userId, limit]);
 

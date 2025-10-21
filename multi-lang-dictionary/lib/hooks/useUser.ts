@@ -19,6 +19,7 @@ export function useUser(): UserHookReturn {
     const [user, setUser] = useState<User | null>(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
+    const [mounted, setMounted] = useState(false);
 
     const fetchUser = async () => {
         try {
@@ -51,8 +52,20 @@ export function useUser(): UserHookReturn {
     };
 
     useEffect(() => {
+        setMounted(true);
         fetchUser();
     }, []);
+
+    // Return default values during SSR to prevent hydration mismatch
+    if (!mounted) {
+        return {
+            user: null,
+            loading: true,
+            error: null,
+            refetch: fetchUser,
+            logout
+        };
+    }
 
     return {
         user,
