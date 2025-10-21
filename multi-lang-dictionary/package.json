@@ -32,10 +32,12 @@
     "migrate:windows:quick": "powershell -ExecutionPolicy Bypass -File migrate-windows.ps1 -QuickMode",
     "migrate:unix": "bash migrate.sh",
     "migrate:unix:reset": "bash migrate.sh --reset-db",
-    "migrate:unix:quick": "bash migrate.sh --quick"
+    "migrate:unix:quick": "bash migrate.sh --quick",
+    "test:migration": "node test-migration.js"
   },
   "dependencies": {
     "@prisma/client": "^6.17.0",
+    "bcrypt": "^6.0.0",
     "next": "^15.5.4",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",

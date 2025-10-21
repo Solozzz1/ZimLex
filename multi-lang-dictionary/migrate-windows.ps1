@@ -103,7 +103,7 @@ function Invoke-MigrationStep {
         [switch]$ContinueOnError
     )
     
-    Write-Host "  → $Name..." -NoNewline
+    Write-Host "  -> $Name..." -NoNewline
     
     try {
         $output = & $Command 2>&1
@@ -140,7 +140,7 @@ function Test-Prerequisites {
     Show-Section "Checking Prerequisites" 1
     
     # Check Node.js
-    Write-Host "  → Checking Node.js..." -NoNewline
+    Write-Host "  -> Checking Node.js..." -NoNewline
     if (-not (Get-Command "node" -ErrorAction SilentlyContinue)) {
         Write-Host " ✗ Not Found" -ForegroundColor $ErrorColor
         Write-Host ""
@@ -153,7 +153,7 @@ function Test-Prerequisites {
     Write-Host " ✓ Found ($nodeVersion)" -ForegroundColor $SuccessColor
     
     # Check npm
-    Write-Host "  → Checking npm..." -NoNewline
+    Write-Host "  -> Checking npm..." -NoNewline
     if (-not (Get-Command "npm" -ErrorAction SilentlyContinue)) {
         Write-Host " ✗ Not Found" -ForegroundColor $ErrorColor
         exit 1
@@ -163,7 +163,7 @@ function Test-Prerequisites {
     Write-Host " ✓ Found ($npmVersion)" -ForegroundColor $SuccessColor
     
     # Check if in correct directory
-    Write-Host "  → Checking project directory..." -NoNewline
+    Write-Host "  -> Checking project directory..." -NoNewline
     if (-not (Test-Path "package.json")) {
         Write-Host " ✗ Not Found" -ForegroundColor $ErrorColor
         Write-Host ""
@@ -196,7 +196,7 @@ function Set-Environment {
     $envFile = ".env"
     
     if (Test-Path $envFile) {
-        Write-Host "  → .env file already exists" -ForegroundColor $SuccessColor
+        Write-Host "  -> .env file already exists" -ForegroundColor $SuccessColor
         $script:StepsCompleted++
     }
     else {
@@ -297,7 +297,7 @@ function Test-ApplicationStartup {
         npm run dev 2>&1 | Out-Null
     }
     
-    Write-Host "  → Waiting for server to start (15 seconds)..." -NoNewline
+    Write-Host "  -> Waiting for server to start (15 seconds)..." -NoNewline
     Start-Sleep -Seconds 15
     Write-Host " ✓" -ForegroundColor $SuccessColor
     
@@ -305,8 +305,8 @@ function Test-ApplicationStartup {
     try {
         $response = Invoke-WebRequest -Uri "http://localhost:3000" -UseBasicParsing -TimeoutSec 10 -ErrorAction Stop
         if ($response.StatusCode -eq 200) {
-            Write-Host "  → Server is running" -ForegroundColor $SuccessColor
-            Write-Host "  → Testing API endpoints..." -NoNewline
+            Write-Host "  -> Server is running" -ForegroundColor $SuccessColor
+            Write-Host "  -> Testing API endpoints..." -NoNewline
             
             # Test languages endpoint
             $langResponse = Invoke-RestMethod -Uri "http://localhost:3000/api/languages" -ErrorAction Stop
@@ -327,7 +327,7 @@ function Test-ApplicationStartup {
     finally {
         # Stop the dev server
         if ($job) {
-            Write-Host "  → Stopping test server..." -NoNewline
+            Write-Host "  -> Stopping test server..." -NoNewline
             Stop-Job -Job $job -ErrorAction SilentlyContinue
             Remove-Job -Job $job -Force -ErrorAction SilentlyContinue
             Write-Host " ✓" -ForegroundColor $SuccessColor

@@ -2,19 +2,30 @@
 
 ## One-Command Migration
 
-### Windows (Recommended)
+### ✅ Working Commands (Recommended)
+```bash
+# Fresh installation on new machine
+npm run migrate:reset
+
+# Update existing installation
+npm run migrate:no-admin
+
+# Basic migration
+npm run migrate
+```
+
+### Windows PowerShell (Alternative)
 ```powershell
-npm run migrate:windows
+# Simple version (recommended)
+.\migrate-windows-simple.ps1
+
+# Full version (may have issues)
+.\migrate-windows.ps1
 ```
 
 ### Linux/macOS/WSL
 ```bash
 npm run migrate:unix
-```
-
-### Cross-Platform
-```bash
-npm run migrate
 ```
 
 ### Direct Script Usage
@@ -66,11 +77,29 @@ node scripts/migrate-complete.js
 
 ## Troubleshooting
 
+### ✅ Common Solutions
 - **Node.js required:** v18 or higher
+- **Missing dependencies:** Run `npm install` first
+- **Database conflicts:** Use `npm run migrate:reset` for fresh start
 - **File permissions:** Ensure write access to project directory
 - **Data files:** All `.json` files must be in `data/` directory
 - **Environment file:** Ensure `.env` file exists with DATABASE_URL and NODE_ENV
-- **Verbose mode:** Use `--verbose` flag for detailed error information
-- **PowerShell execution:** Use `Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser` if needed
+
+### ❌ Known Issues Fixed
+- **bcrypt missing:** Now automatically installed
+- **PowerShell syntax errors:** Use simple version or Node.js script
+- **Database schema conflicts:** Reset database resolves issues
+
+### Debug Commands
+```bash
+# Verbose mode for detailed errors
+npm run migrate:verbose
+
+# Reset everything and start fresh
+npm run migrate:reset
+
+# Check what's installed
+npm list --depth=0
+```
 
 For complete documentation, see [MIGRATION-GUIDE.md](MIGRATION-GUIDE.md)
