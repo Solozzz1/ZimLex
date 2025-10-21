@@ -11,6 +11,11 @@
       "static/chunks/main-app.js",
       "static/chunks/app/page.js"
     ],
+    "/glossary/page": [
+      "static/chunks/webpack.js",
+      "static/chunks/main-app.js",
+      "static/chunks/app/glossary/page.js"
+    ],
     "/api/auth/user-session/route": [
       "static/chunks/webpack.js",
       "static/chunks/main-app.js",
@@ -21,35 +26,10 @@
       "static/chunks/main-app.js",
       "static/chunks/app/api/languages/route.js"
     ],
-    "/api/search/route": [
+    "/api/glossary/route": [
       "static/chunks/webpack.js",
       "static/chunks/main-app.js",
-      "static/chunks/app/api/search/route.js"
-    ],
-    "/user/login/page": [
-      "static/chunks/webpack.js",
-      "static/chunks/main-app.js",
-      "static/chunks/app/user/login/page.js"
-    ],
-    "/api/auth/user-login/route": [
-      "static/chunks/webpack.js",
-      "static/chunks/main-app.js",
-      "static/chunks/app/api/auth/user-login/route.js"
-    ],
-    "/api/user/suggestions/route": [
-      "static/chunks/webpack.js",
-      "static/chunks/main-app.js",
-      "static/chunks/app/api/user/suggestions/route.js"
-    ],
-    "/api/user/search-history/route": [
-      "static/chunks/webpack.js",
-      "static/chunks/main-app.js",
-      "static/chunks/app/api/user/search-history/route.js"
-    ],
-    "/admin/login/page": [
-      "static/chunks/webpack.js",
-      "static/chunks/main-app.js",
-      "static/chunks/app/admin/login/page.js"
+      "static/chunks/app/api/glossary/route.js"
     ]
   }
 }

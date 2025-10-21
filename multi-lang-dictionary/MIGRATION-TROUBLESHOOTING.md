@@ -25,6 +25,18 @@ npm run migrate:reset
 .\migrate-windows-simple.ps1
 ```
 
+### ✅ Issue: "Server crashes with file system errors"
+**Solution:**
+```bash
+# Use the fix server script
+npm run fix:server
+
+# Or manually fix
+Get-Process | Where-Object {$_.ProcessName -eq "node"} | Stop-Process -Force
+Remove-Item .next -Recurse -Force -ErrorAction SilentlyContinue
+npm run dev
+```
+
 ### ✅ Issue: "Environment variable not found: DATABASE_URL"
 **Solution:**
 ```bash
