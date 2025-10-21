@@ -155,14 +155,14 @@ async function runMigrations() {
             // If push fails, try to reset and recreate
             logWarning(`Schema push failed: ${pushError.message}`);
             logInfo('Attempting to recreate database...');
-            
+
             // Remove database file
             const dbPath = path.join(__dirname, '..', 'prisma', 'db', 'dev.db');
             if (fs.existsSync(dbPath)) {
                 fs.unlinkSync(dbPath);
                 logInfo('Database file removed');
             }
-            
+
             // Try push again
             execSync('npx prisma db push --accept-data-loss', { stdio: 'pipe' });
             logSuccess('Database schema applied');
@@ -170,7 +170,7 @@ async function runMigrations() {
 
         // Create migration record (only if migrations directory doesn't exist)
         const migrationsDir = path.join(__dirname, '..', 'prisma', 'migrations');
-        
+
         if (!fs.existsSync(migrationsDir)) {
             logInfo('Creating migration record...');
             try {
