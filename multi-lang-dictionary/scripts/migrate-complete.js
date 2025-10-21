@@ -110,18 +110,10 @@ async function resetDatabase() {
             logSuccess('Database file removed');
         }
 
-        // Remove migration history
+        // Remove migration history completely
         const migrationDir = path.join(__dirname, '..', 'prisma', 'migrations');
         if (fs.existsSync(migrationDir)) {
-            const migrations = fs.readdirSync(migrationDir);
-            migrations.forEach(migration => {
-                if (migration !== 'migration_lock.toml') {
-                    const migrationPath = path.join(migrationDir, migration);
-                    if (fs.statSync(migrationPath).isDirectory()) {
-                        fs.rmSync(migrationPath, { recursive: true, force: true });
-                    }
-                }
-            });
+            fs.rmSync(migrationDir, { recursive: true, force: true });
             logSuccess('Migration history cleared');
         }
 
@@ -156,14 +148,30 @@ async function runMigrations() {
 
         // Push schema to database
         logInfo('Pushing schema to database...');
-        execSync('npx prisma db push --accept-data-loss', { stdio: 'pipe' });
-        logSuccess('Database schema applied');
+        try {
+            execSync('npx prisma db push --accept-data-loss', { stdio: 'pipe' });
+            logSuccess('Database schema applied');
+        } catch (pushError) {
+            // If push fails, try to reset and recreate
+            logWarning(`Schema push failed: ${pushError.message}`);
+            logInfo('Attempting to recreate database...');
 
-        // Create migration record (only if migrations directory is empty)
+            // Remove database file
+            const dbPath = path.join(__dirname, '..', 'prisma', 'db', 'dev.db');
+            if (fs.existsSync(dbPath)) {
+                fs.unlinkSync(dbPath);
+                logInfo('Database file removed');
+            }
+
+            // Try push again
+            execSync('npx prisma db push --accept-data-loss', { stdio: 'pipe' });
+            logSuccess('Database schema applied');
+        }
+
+        // Create migration record (only if migrations directory doesn't exist)
         const migrationsDir = path.join(__dirname, '..', 'prisma', 'migrations');
-        const migrationFiles = fs.existsSync(migrationsDir) ? fs.readdirSync(migrationsDir).filter(f => f !== 'migration_lock.toml') : [];
 
-        if (migrationFiles.length === 0) {
+        if (!fs.existsSync(migrationsDir)) {
             logInfo('Creating migration record...');
             try {
                 execSync('npx prisma migrate dev --name init --create-only', { stdio: 'pipe' });
