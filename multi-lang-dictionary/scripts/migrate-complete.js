@@ -24,6 +24,9 @@ const fs = require('fs');
 const path = require('path');
 const { execSync } = require('child_process');
 
+// Load environment variables
+require('dotenv').config();
+
 // Parse command line arguments
 const args = process.argv.slice(2);
 const options = {
@@ -96,6 +99,25 @@ async function checkDatabaseStatus() {
     }
 }
 
+// Ensure environment file exists
+function ensureEnvironmentFile() {
+    const envPath = path.join(__dirname, '..', '.env');
+
+    if (!fs.existsSync(envPath)) {
+        logInfo('Creating .env file...');
+        const envContent = `DATABASE_URL="file:./prisma/db/dev.db"
+NODE_ENV=development
+`;
+        fs.writeFileSync(envPath, envContent);
+        logSuccess('.env file created');
+
+        // Reload environment variables
+        require('dotenv').config();
+    } else {
+        logInfo('.env file already exists');
+    }
+}
+
 // Reset database if requested
 async function resetDatabase() {
     if (!options.resetDb) return;
@@ -103,6 +125,9 @@ async function resetDatabase() {
     logStep(1, 8, 'Resetting Database');
 
     try {
+        // Ensure environment file exists first
+        ensureEnvironmentFile();
+
         // Delete database file
         const dbPath = path.join(__dirname, '..', 'prisma', 'db', 'dev.db');
         if (fs.existsSync(dbPath)) {
@@ -129,6 +154,8 @@ async function runMigrations() {
     logStep(2, 8, 'Running Database Migrations');
 
     try {
+        // Ensure environment file exists
+        ensureEnvironmentFile();
         // Check if Prisma client exists
         const clientPath = path.join(__dirname, '..', 'node_modules', '.prisma', 'client', 'index.js');
         const clientExists = fs.existsSync(clientPath);
@@ -458,6 +485,9 @@ async function migrateComplete() {
     log('=====================================', 'magenta');
 
     try {
+        // Ensure environment file exists first
+        ensureEnvironmentFile();
+
         // Check initial status
         const initialStatus = await checkDatabaseStatus();
         logInfo(`Initial database status: ${initialStatus.exists ? 'exists' : 'new'}`);
