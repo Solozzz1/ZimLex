@@ -21,20 +21,20 @@
       "static/chunks/main-app.js",
       "static/chunks/app/api/languages/route.js"
     ],
-    "/api/user/suggestions/route": [
+    "/api/search/route": [
       "static/chunks/webpack.js",
       "static/chunks/main-app.js",
-      "static/chunks/app/api/user/suggestions/route.js"
+      "static/chunks/app/api/search/route.js"
     ],
     "/api/user/search-history/route": [
       "static/chunks/webpack.js",
       "static/chunks/main-app.js",
       "static/chunks/app/api/user/search-history/route.js"
     ],
-    "/api/search/route": [
+    "/api/user/suggestions/route": [
       "static/chunks/webpack.js",
       "static/chunks/main-app.js",
-      "static/chunks/app/api/search/route.js"
+      "static/chunks/app/api/user/suggestions/route.js"
     ],
     "/words/[id]/page": [
       "static/chunks/webpack.js",

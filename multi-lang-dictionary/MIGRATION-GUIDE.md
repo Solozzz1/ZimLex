@@ -21,6 +21,8 @@ npm run migrate
 # Reset database and migrate
 npm run migrate:reset
 ```
+npm cache clean --force
+
 
 ## 📋 Migration Options
 

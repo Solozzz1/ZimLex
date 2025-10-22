@@ -1,4 +1,11 @@
 {
+  "/api/auth/user-session/route": "app/api/auth/user-session/route.js",
+  "/api/languages/route": "app/api/languages/route.js",
+  "/api/search/route": "app/api/search/route.js",
+  "/api/user/search-history/route": "app/api/user/search-history/route.js",
+  "/api/user/suggestions/route": "app/api/user/suggestions/route.js",
+  "/api/words/[id]/route": "app/api/words/[id]/route.js",
+  "/api/user/word-views/route": "app/api/user/word-views/route.js",
   "/page": "app/page.js",
   "/words/[id]/page": "app/words/[id]/page.js"
 }

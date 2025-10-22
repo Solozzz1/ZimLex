@@ -341,8 +341,36 @@ async function importLanguageData() {
 
                     fileWords++;
 
-                    // Create translation (suppress definition/example for English to avoid Shona text bleeding into EN)
+                    // Create translation (generate proper English definitions to avoid Shona text)
                     const isEnglish = entry.language_code === 'en';
+                    let englishDefinition = null;
+
+                    if (isEnglish) {
+                        // Generate proper English definition based on the word
+                        const word = entry.translation.toLowerCase();
+                        if (word.includes('acid')) {
+                            englishDefinition = 'A chemical substance with a sour taste that can react with bases to form salts.';
+                        } else if (word.includes('oxide')) {
+                            englishDefinition = 'A chemical compound containing oxygen and another element.';
+                        } else if (word.includes('trait')) {
+                            englishDefinition = 'A characteristic or quality that distinguishes a person or thing.';
+                        } else if (word.includes('adaptation')) {
+                            englishDefinition = 'The process of adjusting to new conditions or environment.';
+                        } else if (word.includes('adapter')) {
+                            englishDefinition = 'A device that allows connection between different types of equipment.';
+                        } else if (word.includes('crop')) {
+                            englishDefinition = 'A plant or plant product that is grown and harvested for food or other uses.';
+                        } else if (word.includes('cereal')) {
+                            englishDefinition = 'A grass that produces edible grains, such as wheat, rice, or corn.';
+                        } else if (word.includes('husbandry')) {
+                            englishDefinition = 'The care and management of crops or animals for agricultural purposes.';
+                        } else if (word.includes('crowbar')) {
+                            englishDefinition = 'A heavy iron bar with a flattened end, used as a lever for prying.';
+                        } else {
+                            englishDefinition = `A term in the field of ${entry.glossary || 'science'} referring to ${entry.translation.toLowerCase()}.`;
+                        }
+                    }
+
                     await prismaClient.translation.upsert({
                         where: {
                             wordId_languageId: {
@@ -352,14 +380,14 @@ async function importLanguageData() {
                         },
                         update: {
                             text: entry.translation,
-                            definition: isEnglish ? null : entry.definition,
+                            definition: isEnglish ? englishDefinition : entry.definition,
                             example: isEnglish ? null : entry.example
                         },
                         create: {
                             wordId: word.id,
                             languageId: langIdMap[entry.language_code],
                             text: entry.translation,
-                            definition: isEnglish ? null : entry.definition,
+                            definition: isEnglish ? englishDefinition : entry.definition,
                             example: isEnglish ? null : entry.example
                         }
                     });

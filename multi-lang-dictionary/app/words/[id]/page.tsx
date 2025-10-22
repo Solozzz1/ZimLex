@@ -201,7 +201,7 @@ export default function WordDetailPage() {
                                                 />
                                             </div>
 
-                                            {translation.definition && translation.language.code !== 'en' && (
+                                            {translation.definition && (
                                                 <div className="text-gray-700">
                                                     <span className="text-sm font-medium text-gray-600">Definition:</span>
                                                     <p className="mt-1 text-sm">{translation.definition}</p>
