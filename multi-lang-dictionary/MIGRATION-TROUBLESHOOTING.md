@@ -37,6 +37,16 @@ Remove-Item .next -Recurse -Force -ErrorAction SilentlyContinue
 npm run dev
 ```
 
+### ✅ Issue: "@prisma/client did not initialize yet"
+**Solution:**
+```bash
+# The migration script now automatically handles this
+npm run migrate:reset
+
+# Or manually generate Prisma client
+npx prisma generate
+```
+
 ### ✅ Issue: "Environment variable not found: DATABASE_URL"
 **Solution:**
 ```bash

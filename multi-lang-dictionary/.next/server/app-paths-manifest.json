@@ -1,7 +1,1 @@
-{
-  "/api/auth/user-session/route": "app/api/auth/user-session/route.js",
-  "/api/languages/route": "app/api/languages/route.js",
-  "/api/glossary/route": "app/api/glossary/route.js",
-  "/page": "app/page.js",
-  "/glossary/page": "app/glossary/page.js"
-}
+{}

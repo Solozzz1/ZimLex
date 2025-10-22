@@ -37,7 +37,8 @@ const options = {
     verbose: args.includes('--verbose')
 };
 
-const prisma = new PrismaClient();
+// Initialize Prisma client after ensuring it's generated
+let prisma;
 
 // Color codes for console output
 const colors = {
@@ -53,6 +54,21 @@ const colors = {
 
 function log(message, color = 'white') {
     console.log(`${colors[color]}${message}${colors.reset}`);
+}
+
+// Ensure Prisma client is generated and initialized
+function ensurePrismaClient() {
+    try {
+        if (!prisma) {
+            log('🔧 Generating Prisma client...', 'yellow');
+            execSync('npx prisma generate', { stdio: 'inherit' });
+            prisma = new PrismaClient();
+        }
+        return prisma;
+    } catch (error) {
+        log(`❌ Failed to initialize Prisma client: ${error.message}`, 'red');
+        throw error;
+    }
 }
 
 function logStep(step, total, message) {
@@ -78,8 +94,9 @@ function logInfo(message) {
 // Check if database exists and has data
 async function checkDatabaseStatus() {
     try {
-        const wordCount = await prisma.word.count();
-        const userCount = await prisma.user.count();
+        const prismaClient = ensurePrismaClient();
+        const wordCount = await prismaClient.word.count();
+        const userCount = await prismaClient.user.count();
 
         return {
             exists: true,
@@ -229,7 +246,8 @@ async function setupFTS5() {
         }
 
         const sqlContent = fs.readFileSync(sqlPath, 'utf8');
-        await prisma.$executeRawUnsafe(sqlContent);
+        const prismaClient = ensurePrismaClient();
+        await prismaClient.$executeRawUnsafe(sqlContent);
         logSuccess('FTS5 tables and triggers created');
 
     } catch (error) {
@@ -250,8 +268,9 @@ async function seedLanguages() {
             { code: 'xh', name: 'Xhosa' }
         ];
 
+        const prismaClient = ensurePrismaClient();
         for (const lang of languages) {
-            await prisma.language.upsert({
+            await prismaClient.language.upsert({
                 where: { code: lang.code },
                 update: { name: lang.name },
                 create: {
@@ -275,7 +294,8 @@ async function importLanguageData() {
 
     try {
         // Get language IDs
-        const languages = await prisma.language.findMany();
+        const prismaClient = ensurePrismaClient();
+        const languages = await prismaClient.language.findMany();
         const langIdMap = {};
         languages.forEach(lang => {
             langIdMap[lang.code] = lang.id;
@@ -304,7 +324,7 @@ async function importLanguageData() {
             for (const entry of data) {
                 try {
                     // Create or find word
-                    const word = await prisma.word.upsert({
+                    const word = await prismaClient.word.upsert({
                         where: {
                             lemma_glossary: {
                                 lemma: entry.lemma,
@@ -322,7 +342,7 @@ async function importLanguageData() {
                     fileWords++;
 
                     // Create translation
-                    await prisma.translation.upsert({
+                    await prismaClient.translation.upsert({
                         where: {
                             wordId_languageId: {
                                 wordId: word.id,
@@ -369,11 +389,12 @@ async function updateSearchIndex() {
     logStep(6, 8, 'Updating Search Index');
 
     try {
+        const prismaClient = ensurePrismaClient();
         // Clear existing index
-        await prisma.$executeRaw`DELETE FROM word_search`;
+        await prismaClient.$executeRaw`DELETE FROM word_search`;
 
         // Rebuild index
-        await prisma.$executeRaw`
+        await prismaClient.$executeRaw`
             INSERT INTO word_search(rowid, lemma, translation, definition)
             SELECT 
                 w.id,
@@ -386,7 +407,7 @@ async function updateSearchIndex() {
         `;
 
         // Get index count
-        const result = await prisma.$queryRaw`SELECT COUNT(*) as count FROM word_search`;
+        const result = await prismaClient.$queryRaw`SELECT COUNT(*) as count FROM word_search`;
         const count = result[0].count;
 
         logSuccess(`Search index updated with ${count} entries`);
@@ -407,8 +428,9 @@ async function createAdminAccount() {
     logStep(7, 8, 'Creating Admin Account');
 
     try {
+        const prismaClient = ensurePrismaClient();
         // Check if admin already exists
-        const existingAdmin = await prisma.admin.findFirst({
+        const existingAdmin = await prismaClient.admin.findFirst({
             where: { username: options.adminUser }
         });
 
@@ -422,7 +444,7 @@ async function createAdminAccount() {
         const hashedPassword = await bcrypt.hash(options.adminPass, 10);
 
         // Create admin
-        await prisma.admin.create({
+        await prismaClient.admin.create({
             data: {
                 username: options.adminUser,
                 password: hashedPassword,
@@ -454,13 +476,14 @@ async function verifyInstallation() {
             throw new Error('No words found in database');
         }
 
+        const prismaClient = ensurePrismaClient();
         // Test FTS5
-        const searchTest = await prisma.$queryRaw`
+        const searchTest = await prismaClient.$queryRaw`
             SELECT COUNT(*) as count FROM word_search WHERE lemma MATCH 'test'
         `;
 
         // Test user tables
-        const userTables = await prisma.$queryRaw`
+        const userTables = await prismaClient.$queryRaw`
             SELECT name FROM sqlite_master 
             WHERE type='table' AND name IN ('User', 'SearchHistory', 'WordView', 'UserSession')
         `;
@@ -548,7 +571,9 @@ async function migrateComplete() {
 
         process.exit(1);
     } finally {
-        await prisma.$disconnect();
+        if (prisma) {
+            await prisma.$disconnect();
+        }
     }
 }
 
