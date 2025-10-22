@@ -10,6 +10,7 @@ npm install bcrypt
 
 ### ✅ Issue: "Database schema conflicts" or "no such table: word_search_config"
 **Solution:**
+npx prisma generate
 ```bash
 npm run migrate:reset
 ```

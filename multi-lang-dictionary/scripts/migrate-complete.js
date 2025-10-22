@@ -341,7 +341,8 @@ async function importLanguageData() {
 
                     fileWords++;
 
-                    // Create translation
+                    // Create translation (suppress definition/example for English to avoid Shona text bleeding into EN)
+                    const isEnglish = entry.language_code === 'en';
                     await prismaClient.translation.upsert({
                         where: {
                             wordId_languageId: {
@@ -351,15 +352,15 @@ async function importLanguageData() {
                         },
                         update: {
                             text: entry.translation,
-                            definition: entry.definition,
-                            example: entry.example
+                            definition: isEnglish ? null : entry.definition,
+                            example: isEnglish ? null : entry.example
                         },
                         create: {
                             wordId: word.id,
                             languageId: langIdMap[entry.language_code],
                             text: entry.translation,
-                            definition: entry.definition,
-                            example: entry.example
+                            definition: isEnglish ? null : entry.definition,
+                            example: isEnglish ? null : entry.example
                         }
                     });
 
